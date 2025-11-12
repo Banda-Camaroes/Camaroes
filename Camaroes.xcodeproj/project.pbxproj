@@ -6,6 +6,17 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		27F73E0D2EC4FB730062291F /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 27F73E0C2EC4FB730062291F /* FirebaseAuth */; };
+		27F73E0F2EC4FB730062291F /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 27F73E0E2EC4FB730062291F /* FirebaseCore */; };
+		27F73E112EC4FB730062291F /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 27F73E102EC4FB730062291F /* FirebaseDatabase */; };
+		27F73E132EC4FB730062291F /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 27F73E122EC4FB730062291F /* FirebaseFirestore */; };
+		27F73E152EC4FB730062291F /* FirebaseFirestoreCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 27F73E142EC4FB730062291F /* FirebaseFirestoreCombine-Community */; };
+		27F73E172EC4FB730062291F /* FirebasePerformance in Frameworks */ = {isa = PBXBuildFile; productRef = 27F73E162EC4FB730062291F /* FirebasePerformance */; };
+		27F73E192EC4FB730062291F /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 27F73E182EC4FB730062291F /* FirebaseStorage */; };
+		27F73E1B2EC4FB730062291F /* FirebaseStorageCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 27F73E1A2EC4FB730062291F /* FirebaseStorageCombine-Community */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		27DF33D62EBE7ACF00255BB7 /* Camaroes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Camaroes.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +34,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				27F73E112EC4FB730062291F /* FirebaseDatabase in Frameworks */,
+				27F73E132EC4FB730062291F /* FirebaseFirestore in Frameworks */,
+				27F73E1B2EC4FB730062291F /* FirebaseStorageCombine-Community in Frameworks */,
+				27F73E172EC4FB730062291F /* FirebasePerformance in Frameworks */,
+				27F73E0F2EC4FB730062291F /* FirebaseCore in Frameworks */,
+				27F73E192EC4FB730062291F /* FirebaseStorage in Frameworks */,
+				27F73E152EC4FB730062291F /* FirebaseFirestoreCombine-Community in Frameworks */,
+				27F73E0D2EC4FB730062291F /* FirebaseAuth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +84,14 @@
 			);
 			name = Camaroes;
 			packageProductDependencies = (
+				27F73E0C2EC4FB730062291F /* FirebaseAuth */,
+				27F73E0E2EC4FB730062291F /* FirebaseCore */,
+				27F73E102EC4FB730062291F /* FirebaseDatabase */,
+				27F73E122EC4FB730062291F /* FirebaseFirestore */,
+				27F73E142EC4FB730062291F /* FirebaseFirestoreCombine-Community */,
+				27F73E162EC4FB730062291F /* FirebasePerformance */,
+				27F73E182EC4FB730062291F /* FirebaseStorage */,
+				27F73E1A2EC4FB730062291F /* FirebaseStorageCombine-Community */,
 			);
 			productName = Camaroes;
 			productReference = 27DF33D62EBE7ACF00255BB7 /* Camaroes.app */;
@@ -94,6 +121,9 @@
 			);
 			mainGroup = 27DF33CD2EBE7ACF00255BB7;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				27F73E0B2EC4FB730062291F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 27DF33D72EBE7ACF00255BB7 /* Products */;
 			projectDirPath = "";
@@ -326,6 +356,60 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		27F73E0B2EC4FB730062291F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.5.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		27F73E0C2EC4FB730062291F /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 27F73E0B2EC4FB730062291F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		27F73E0E2EC4FB730062291F /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 27F73E0B2EC4FB730062291F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		27F73E102EC4FB730062291F /* FirebaseDatabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 27F73E0B2EC4FB730062291F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseDatabase;
+		};
+		27F73E122EC4FB730062291F /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 27F73E0B2EC4FB730062291F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		27F73E142EC4FB730062291F /* FirebaseFirestoreCombine-Community */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 27F73E0B2EC4FB730062291F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseFirestoreCombine-Community";
+		};
+		27F73E162EC4FB730062291F /* FirebasePerformance */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 27F73E0B2EC4FB730062291F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebasePerformance;
+		};
+		27F73E182EC4FB730062291F /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 27F73E0B2EC4FB730062291F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+		27F73E1A2EC4FB730062291F /* FirebaseStorageCombine-Community */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 27F73E0B2EC4FB730062291F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseStorageCombine-Community";
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 27DF33CE2EBE7ACF00255BB7 /* Project object */;
 }
