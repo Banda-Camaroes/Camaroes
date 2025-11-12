@@ -5,6 +5,7 @@
 //  Created by Tiago Prestes on 11/11/25.
 //
 
+
 import FirebaseFirestore
 import CoreLocation
 
