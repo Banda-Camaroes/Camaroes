@@ -8,17 +8,21 @@
 import SwiftUI
 
 struct ContentView: View {
-  var body: some View {
-    VStack {
-      Image(systemName: "globe")
-        .imageScale(.large)
-        .foregroundStyle(.tint)
-      Text("Hello, world!")
+    
+    @EnvironmentObject private var userManager: UserManager
+    
+    var body: some View {
+        Group {
+            if userManager.userSession != nil {
+                MapView()
+            } else {
+                HomeView()
+                
+            }
+        }
     }
-    .padding()
-  }
 }
 
 #Preview {
-  ContentView()
+    ContentView()
 }
