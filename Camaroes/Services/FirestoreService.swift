@@ -8,6 +8,7 @@
 import Foundation
 import FirebaseCore
 import FirebaseFirestore
+import CoreLocation
 
 struct FirestoreService<T: Codable>: FirestoreProtocol {
     
@@ -35,6 +36,36 @@ struct FirestoreService<T: Codable>: FirestoreProtocol {
     func getDocuments(from collection: String, where field: String, isEqualTo value: String) async throws -> [T] {
         do {
             let snapshot = try await db.collection(collection).whereField(field, isEqualTo: value).getDocuments()
+            let documents = snapshot.documents.compactMap{ doc -> T? in
+                try? doc.data(as: T.self)
+            }
+            return documents
+            
+        } catch {
+            NSLog("Error fetching documents from collection '\(collection)': \(error.localizedDescription)")
+            throw error
+        }
+    }
+    
+    func getDocumentsByGeospatialRange(from collection: String, center: CLLocationCoordinate2D, radius: Double) async throws -> [T] {
+        do {
+            let radiusKm = radius / 1000  // raio em KM
+            let rangeLat = radiusKm / 110.574
+            let rangeLon = radiusKm / (111.320 * cos(center.latitude * .pi / 180))
+            
+            // Bound-box
+            let latMin = center.latitude  - rangeLat
+            let latMax = center.latitude  + rangeLat
+            let lonMin = center.longitude - rangeLon
+            let lonMax = center.longitude + rangeLon
+            
+            let snapshot = try await db.collection(collection)
+                .whereField("latitude", isGreaterThanOrEqualTo: latMin)
+                .whereField("latitude", isLessThanOrEqualTo:  latMax)
+                .whereField("longitude", isGreaterThanOrEqualTo: lonMin)
+                .whereField("longitude", isLessThanOrEqualTo:  lonMax)
+                .getDocuments()
+            
             let documents = snapshot.documents.compactMap{ doc -> T? in
                 try? doc.data(as: T.self)
             }

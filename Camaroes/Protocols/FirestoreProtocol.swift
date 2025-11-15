@@ -7,6 +7,7 @@
 
 import Foundation
 import FirebaseFirestore
+import CoreLocation
 
 protocol FirestoreProtocol {
     
@@ -16,6 +17,8 @@ protocol FirestoreProtocol {
     
     func getDocuments(from collection: String, where field: String, isEqualTo value: String) async throws -> [Model]
     
+    func getDocumentsByGeospatialRange(from collection: String, center: CLLocationCoordinate2D, radius: Double) async throws -> [Model]
+
     func insertDocument(_ document: Model, to collection: String, ) async throws -> DocumentReference
     
     func updateStringDocumentByUUID(_ id: String, onField field: String, to newValue: String, in collection: String) async throws
