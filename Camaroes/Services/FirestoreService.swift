@@ -47,6 +47,7 @@ struct FirestoreService<T: Codable>: FirestoreProtocol {
         }
     }
     
+    // radius deve ser passado com medida em metros
     func getDocumentsByGeospatialRange(from collection: String, center: CLLocationCoordinate2D, radius: Double) async throws -> [T] {
         do {
             let radiusKm = radius / 1000  // raio em KM
