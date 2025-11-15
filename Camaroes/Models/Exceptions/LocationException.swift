@@ -8,8 +8,8 @@
 import Foundation
 
 enum LocationException: Error {
-  case noLocationLoaded
-  case noPlacemarkFound
-  case noCompleteAddressFound
-  case generalError(message: String)
+    case noLocationLoaded
+    case noPlacemarkFound
+    case noCompleteAddressFound
+    case generalError(message: String)
 }
