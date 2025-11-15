@@ -46,6 +46,15 @@ struct FirestoreService<T: Codable>: FirestoreProtocol {
         }
     }
     
+    func insertDocument(_ document: T, to collection: String) async throws -> DocumentReference {
+        do{
+            return try db.collection(collection).addDocument(from: document)
+        }catch{
+            NSLog("Error fetching documents from collection '\(collection)': \(error.localizedDescription)")
+            throw error
+        }
+    }
+    
     func updateStringDocumentByUUID(_ id: String, onField field: String, to newValue: String, in collection: String) async throws {
         do{
             let snapshot = try await db.collection(collection).whereField("id", isEqualTo: id).getDocuments()

@@ -16,6 +16,8 @@ protocol FirestoreProtocol {
     
     func getDocuments(from collection: String, where field: String, isEqualTo value: String) async throws -> [Model]
     
+    func insertDocument(_ document: Model, to collection: String, ) async throws -> DocumentReference
+    
     func updateStringDocumentByUUID(_ id: String, onField field: String, to newValue: String, in collection: String) async throws
     
     func updateIntDocumentByUUID(_ id: String, onField field: String, to newValue: Int, in collection: String) async throws
