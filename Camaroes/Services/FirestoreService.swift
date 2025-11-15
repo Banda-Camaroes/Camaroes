@@ -8,6 +8,7 @@
 import Foundation
 import FirebaseCore
 import FirebaseFirestore
+import CoreLocation
 
 struct FirestoreService<T: Codable>: FirestoreProtocol {
     
@@ -41,6 +42,46 @@ struct FirestoreService<T: Codable>: FirestoreProtocol {
             return documents
             
         } catch {
+            NSLog("Error fetching documents from collection '\(collection)': \(error.localizedDescription)")
+            throw error
+        }
+    }
+    
+    // radius deve ser passado com medida em metros
+    func getDocumentsByGeospatialRange(from collection: String, center: CLLocationCoordinate2D, radius: Double) async throws -> [T] {
+        do {
+            let radiusKm = radius / 1000  // raio em KM
+            let rangeLat = radiusKm / 110.574
+            let rangeLon = radiusKm / (111.320 * cos(center.latitude * .pi / 180))
+            
+            // Bound-box
+            let latMin = center.latitude  - rangeLat
+            let latMax = center.latitude  + rangeLat
+            let lonMin = center.longitude - rangeLon
+            let lonMax = center.longitude + rangeLon
+            
+            let snapshot = try await db.collection(collection)
+                .whereField("latitude", isGreaterThanOrEqualTo: latMin)
+                .whereField("latitude", isLessThanOrEqualTo:  latMax)
+                .whereField("longitude", isGreaterThanOrEqualTo: lonMin)
+                .whereField("longitude", isLessThanOrEqualTo:  lonMax)
+                .getDocuments()
+            
+            let documents = snapshot.documents.compactMap{ doc -> T? in
+                try? doc.data(as: T.self)
+            }
+            return documents
+            
+        } catch {
+            NSLog("Error fetching documents from collection '\(collection)': \(error.localizedDescription)")
+            throw error
+        }
+    }
+    
+    func insertDocument(_ document: T, to collection: String) async throws -> DocumentReference {
+        do{
+            return try db.collection(collection).addDocument(from: document)
+        }catch{
             NSLog("Error fetching documents from collection '\(collection)': \(error.localizedDescription)")
             throw error
         }
