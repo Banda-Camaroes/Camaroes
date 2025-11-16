@@ -7,11 +7,15 @@
 
 import SwiftUI
 
-struct AddMemoryOverlay: View {
-    var onAdd: () -> Void = {}
-    var onCancel: () -> Void = {}
+struct CreateMemoryOverlay: View {
+    @Binding var titleText: String
+    @Binding var descriptionText: String
+    var onAdd: () -> Void
+    var onCancel: () -> Void
     
-    @State var text: String = ""
+    var shouldContinue: Bool {
+        !titleText.isEmpty && !descriptionText.isEmpty
+    }
     
     var body: some View {
         VStack(spacing: 24) {
@@ -21,8 +25,8 @@ struct AddMemoryOverlay: View {
                 .fontWeight(.semibold)
             
             VStack(spacing: 16) {
-                Input(type: .inline, label: "Título", text: $text)
-                Input(type: .multiline, label: "Texto", text: $text)
+                Input(type: .inline, label: "Título", text: $titleText)
+                Input(type: .multiline, label: "Texto", text: $descriptionText)
             }
             
             VStack(spacing: 8) {
@@ -32,6 +36,7 @@ struct AddMemoryOverlay: View {
                     systemName: "checkmark",
                     onButtonTap: onAdd
                 )
+                .disabled(!shouldContinue)
                 RoundedButton(
                     type: .outlined,
                     label: "Cancelar",
@@ -49,5 +54,14 @@ struct AddMemoryOverlay: View {
 }
 
 #Preview {
-    AddMemoryOverlay()
+    @State var titleText: String = ""
+    @State var descriptionText: String = ""
+    
+    CreateMemoryOverlay(
+        titleText: $titleText,
+        descriptionText: $descriptionText) {
+            print("hey")
+        } onCancel: {
+            print("asd")
+        }
 }

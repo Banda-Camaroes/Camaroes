@@ -23,6 +23,10 @@ class MapViewModel: ObservableObject {
     
     @Published var clickedMemory: Memory?
     @Published var isOverlayVisible: Bool = false
+    @Published var isAddingMemory: Bool = false
+    
+    @Published var titleText: String = ""
+    @Published var descriptionText: String = ""
     
     init(
         locationService: LocationService = LocationService(),
@@ -31,10 +35,37 @@ class MapViewModel: ObservableObject {
         locationService.startUpdatingLocation()
     }
     
+    // Adicionar uma memória
+    //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
+    func addMemory() async throws {
+        guard let location = locationService.location else {
+            throw LocationException.noLocationLoaded
+        }
+        
+        if titleText.isEmpty || descriptionText.isEmpty {
+            return
+        }
+        
+        // Aqui pegaria informações do usuário loggado por meio de UserManager
+        let memory = Memory(
+            title: titleText,
+            description: descriptionText,
+            userId: "123",
+            username: "tigas",
+            coordinates: location.coordinate
+        )
+        
+        let _ = try await firestoreService.insertDocument(memory, to: "Memories")
+        availableMemories.append(memory)
+        resetInputFields()
+        dismissOverlay()
+    }
+
+    
     // Buscar memórias com base em raio (metros)
+    //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
     func loadMemoriesByGeospatialRange(_ radius: Double = 500) async throws {
         guard let location = locationService.location else {
-            print("localização indisponível")
             throw LocationException.noLocationLoaded
         }
         
@@ -60,9 +91,17 @@ class MapViewModel: ObservableObject {
         }
     }
     
+    func onTapActionButton() {
+        withAnimation {
+            isOverlayVisible = true
+            isAddingMemory = true
+        }
+    }
+    
     func dismissOverlay() {
         withAnimation {
             isOverlayVisible = false
+            isAddingMemory = false
         } completion: {
             self.clickedMemory = nil
         }
@@ -78,6 +117,8 @@ class MapViewModel: ObservableObject {
         }
     }
     
-    // Adicionar uma memória
-    // Campo de visão do user annotation
+    private func resetInputFields() {
+        titleText = ""
+        descriptionText = ""
+    }
 }

@@ -36,7 +36,7 @@ struct MapView: View {
             MapUserLocationButton()
         }
         .safeAreaInset(edge: .bottom, alignment: .trailing) {
-            ActionButton { print("hey") }
+            ActionButton(onButtonTap: viewModel.onTapActionButton)
                 .offset(x: -24)
         }
         .overlay(alignment: .center) {
@@ -46,10 +46,21 @@ struct MapView: View {
                 if let memory = viewModel.clickedMemory {
                     NearMemoryOverlay(memory: memory, onButtonTap: viewModel.dismissOverlay)
                         .transition(.asymmetric(insertion: .scale, removal: .opacity))
+                } else if viewModel.isAddingMemory {
+                    CreateMemoryOverlay(
+                        titleText: $viewModel.titleText,
+                        descriptionText: $viewModel.descriptionText,
+                        onAdd: {
+                            Task { try await viewModel.addMemory()  }
+                        },
+                        onCancel: viewModel.dismissOverlay
+                    )
+                    .transition(.opacity)
                 } else {
                     DistantMemoryOverlay(onButtonTap: viewModel.dismissOverlay)
                         .transition(.asymmetric(insertion: .scale, removal: .opacity))
                 }
+                
             }
         }
         .task() {

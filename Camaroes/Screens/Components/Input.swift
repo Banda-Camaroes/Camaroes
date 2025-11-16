@@ -18,6 +18,8 @@ struct Input: View {
     var label: String
     @Binding var text: String
     
+    @FocusState var isFocused: Bool
+    
     init(type: InputType, label:String, text: Binding<String>) {
         self.type = type
         self.label = label
@@ -55,7 +57,8 @@ struct Input: View {
     var multilineField: some View {
         ZStack(alignment: .topLeading) {
             TextEditor(text: $text)
-                .frame(maxHeight: 200)
+                .focused($isFocused)
+                .frame(minHeight: 160, maxHeight: 200)
                 .clipShape(.rect(cornerRadius: 24))
             
             if text.isEmpty {
@@ -65,6 +68,9 @@ struct Input: View {
                     .padding()
                     .disabled(true)
             }
+        }
+        .onTapGesture {
+            isFocused = true
         }
     }
 }
