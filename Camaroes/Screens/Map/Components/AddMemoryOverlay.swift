@@ -7,21 +7,38 @@
 
 import SwiftUI
 
-struct CreateMemoryOverlay: View {
-    var onCreate: () -> Void
+struct AddMemoryOverlay: View {
+    var onAdd: () -> Void = {}
+    var onCancel: () -> Void = {}
+    
+    @State var text: String = ""
     
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 24) {
             
-            Text("Ops!")
-                .font(.headline.bold())
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Text("Adicionar Memória")
+                .font(.title)
+                .fontWeight(.semibold)
             
-            Text("Você ainda está muito distante para interagir com essa memória!")
-                .font(.callout)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: 16) {
+                Input(type: .inline, label: "Título", text: $text)
+                Input(type: .multiline, label: "Texto", text: $text)
+            }
             
-            RoundedButton(label: "Entendi", onButtonTap: onButtonTap)
+            VStack(spacing: 8) {
+                RoundedButton(
+                    type: .filled,
+                    label: "Adicionar",
+                    systemName: "checkmark",
+                    onButtonTap: onAdd
+                )
+                RoundedButton(
+                    type: .outlined,
+                    label: "Cancelar",
+                    systemName: "xmark",
+                    onButtonTap: onCancel
+                )
+            }
             
         }
         .frame(width: 300)
@@ -32,7 +49,5 @@ struct CreateMemoryOverlay: View {
 }
 
 #Preview {
-    CreateMemoryOverlay {
-        print("hey")
-    }
+    AddMemoryOverlay()
 }

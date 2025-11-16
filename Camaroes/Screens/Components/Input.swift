@@ -6,21 +6,70 @@
 //
 
 import SwiftUI
+import UIKit
+
+enum InputType {
+    case inline
+    case multiline
+}
 
 struct Input: View {
+    var type: InputType
+    var label: String
+    @Binding var text: String
+    
+    init(type: InputType, label:String, text: Binding<String>) {
+        self.type = type
+        self.label = label
+        self._text = text
+        
+        UITextView.appearance().textContainerInset = .init(top: 16, left: 12, bottom: 16, right: 12)
+    }
+    
     var body: some View {
         VStack(spacing: 8) {
             
-            Text("Título")
+            Text(label)
                 .font(.callout)
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
-            TextField("Título", text: .constant(""))
+            if type == .inline {
+                inlineField
+            } else {
+                multilineField
+            }
+            
+        }
+    }
+    
+    var inlineField: some View {
+        TextField("Praia com amigos!", text: $text)
+            .foregroundStyle(.tertiary)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
+            .background()
+            .clipShape(.capsule)
+    }
+    
+    var multilineField: some View {
+        ZStack(alignment: .topLeading) {
+            TextEditor(text: $text)
+                .frame(maxHeight: 200)
+                .clipShape(.rect(cornerRadius: 24))
+            
+            if text.isEmpty {
+                Text("Hoje fui à praia com meus amigos, tomamos banho de mar e comemos sorvete")
+                    .font(.callout)
+                    .foregroundStyle(.tertiary)
+                    .padding()
+                    .disabled(true)
+            }
         }
     }
 }
 
 #Preview {
-    Input()
+    @State var text: String = ""
+    Input(type: .inline, label: "Teste", text: $text)
 }

@@ -7,24 +7,63 @@
 
 import SwiftUI
 
+enum ButtonType {
+    case filled
+    case outlined
+}
+
 struct RoundedButton: View {
+    var type: ButtonType
     var label: String
-    var onButtonTap: () -> Void = { }
+    var systemName: String?
+    var onButtonTap: () -> Void
     
     var body: some View {
-        Button {
-            onButtonTap()
-        } label: {
-            Text(label)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-                .padding(.horizontal, 20)
+        switch type {
+        case .filled:
+            Button {
+                onButtonTap()
+            } label: {
+                customLabel
+            }
+            .buttonStyle(.glassProminent)
+            .tint(.appOrange)
+
+        case .outlined:
+            Button {
+                onButtonTap()
+            } label: {
+                customLabel
+            }
+            .buttonStyle(.glass)
+            .tint(.appOrange)
         }
-        .buttonStyle(.glassProminent)
-        .tint(.appOrange)
+    }
+    
+    private var customLabel: some View {
+        HStack(spacing: 4) {
+            if let systemName {
+                Image(systemName: systemName)
+                    .font(.headline)
+                    .fontWeight(.medium)
+            }
+            
+            Text(label)
+                .font(.headline)
+                .fontWeight(.medium)
+            
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .padding(.horizontal, 20)
     }
 }
 
 #Preview {
-    RoundedButton(label: "asd")
+    RoundedButton(type: .filled, label: "Asd", systemName: "checkmark") {
+        print("hey")
+    }
+    RoundedButton(type: .outlined, label: "Asd", systemName: "checkmark") {
+        print("hey")
+    }
 }
