@@ -21,7 +21,7 @@ struct DistantMemoryOverlay: View {
                 .font(.callout)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
-            CustomButton(label: "Entendi", onButtonTap: onButtonTap)
+            RoundedButton(label: "Entendi", onButtonTap: onButtonTap)
             
         }
         .frame(width: 300)

@@ -35,6 +35,10 @@ struct MapView: View {
         .mapControls {
             MapUserLocationButton()
         }
+        .safeAreaInset(edge: .bottom, alignment: .trailing) {
+            ActionButton { print("hey") }
+                .offset(x: -24)
+        }
         .overlay(alignment: .center) {
             if viewModel.isOverlayVisible {
                 Color.black.opacity(0.2).ignoresSafeArea()

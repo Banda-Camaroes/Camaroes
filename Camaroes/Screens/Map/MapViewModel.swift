@@ -61,9 +61,10 @@ class MapViewModel: ObservableObject {
     }
     
     func dismissOverlay() {
-        clickedMemory = nil
         withAnimation {
             isOverlayVisible = false
+        } completion: {
+            self.clickedMemory = nil
         }
     }
     

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct CustomButton: View {
+struct RoundedButton: View {
     var label: String
     var onButtonTap: () -> Void = { }
     
@@ -26,5 +26,5 @@ struct CustomButton: View {
 }
 
 #Preview {
-    CustomButton(label: "asd")
+    RoundedButton(label: "asd")
 }

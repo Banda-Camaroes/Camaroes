@@ -28,7 +28,7 @@ struct NearMemoryOverlay: View {
                 .foregroundStyle(.gray)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
-            CustomButton(label: "Okay", onButtonTap: onButtonTap)
+            RoundedButton(label: "Okay", onButtonTap: onButtonTap)
             
         }
         .frame(width: 300)
