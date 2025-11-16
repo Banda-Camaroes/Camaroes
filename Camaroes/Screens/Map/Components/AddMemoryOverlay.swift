@@ -1,0 +1,38 @@
+//
+//  CreateMemoryOverlay.swift
+//  Camaroes
+//
+//  Created by Tiago Prestes on 16/11/25.
+//
+
+import SwiftUI
+
+struct CreateMemoryOverlay: View {
+    var onCreate: () -> Void
+    
+    var body: some View {
+        VStack(spacing: 16) {
+            
+            Text("Ops!")
+                .font(.headline.bold())
+                .frame(maxWidth: .infinity, alignment: .leading)
+            
+            Text("Você ainda está muito distante para interagir com essa memória!")
+                .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            
+            RoundedButton(label: "Entendi", onButtonTap: onButtonTap)
+            
+        }
+        .frame(width: 300)
+        .padding(24)
+        .glassEffect(.regular, in: .rect(cornerRadius: 34))
+    }
+    
+}
+
+#Preview {
+    CreateMemoryOverlay {
+        print("hey")
+    }
+}
