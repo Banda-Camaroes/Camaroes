@@ -9,19 +9,27 @@ import SwiftUI
 import Foundation
 import MapKit
 
+@MainActor
 class MapViewModel: ObservableObject {
     // MARK: POR ENQUANTO, RAIO TOTAL DE BUSCA ESTÁ EM 500m E O RAIO VISÍVEL EM 200m
     private let VISIBLE_RADIUS: Double = 200
     
+    private var locationService: LocationService
     private let firestoreService = FirestoreService<Memory>()
-    private let locationService = LocationService()
     
-    @Published var camera: MapCameraPosition = .userLocation(fallback: .automatic)
+    @Published var camera: MapCameraPosition = .userLocation(followsHeading: true, fallback: .automatic)
     @Published var availableMemories: [Memory] = []
     @Published var unavailableMemories: [Memory] = []
     
+    init(
+        locationService: LocationService = LocationService(),
+    ) {
+        self.locationService = locationService
+        locationService.startUpdatingLocation()
+    }
+    
     // Buscar memórias com base em raio (metros)
-    private func loadMemoriesByGeospatialRange(_ radius: Double = 500) async throws {
+    func loadMemoriesByGeospatialRange(_ radius: Double = 500) async throws {
         guard let location = locationService.location else {
             print("localização indisponível")
             throw LocationException.noLocationLoaded
@@ -34,6 +42,14 @@ class MapViewModel: ObservableObject {
         )
         
         filterMemoriesByDistance(memories, center: location)
+    }
+    
+    func onTapAvailableMemory() {
+        print("hey")
+    }
+    
+    func onTapUnavailableMemory() {
+        print("affs")
     }
     
     // Filtrar com distâncias reais entre pontos CLLocation 2D
