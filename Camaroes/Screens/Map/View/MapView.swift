@@ -13,7 +13,6 @@ struct MapView: View {
     @StateObject private var viewModel = MapViewModel()
     
     var body: some View {
-//        let center = CLLocationCoordinate2D(latitude: -25.50300, longitude: -49.26660)
         
         Map(position: $viewModel.camera) {
             UserAnnotation()
@@ -21,20 +20,33 @@ struct MapView: View {
             ForEach(viewModel.availableMemories) { memory in
                 let coordinate = CLLocationCoordinate2D(latitude: memory.latitude, longitude: memory.longitude)
                 Annotation("", coordinate: coordinate) {
-                    MemoryMarker(isAvailable: true, onTap: viewModel.onTapAvailableMemory)
+                    MemoryMarker(isAvailable: true) { viewModel.onTapAvailableMemory(memory) }
                 }
             }
             
             ForEach(viewModel.unavailableMemories) { memory in
                 let coordinate = CLLocationCoordinate2D(latitude: memory.latitude, longitude: memory.longitude)
                 Annotation("", coordinate: coordinate) {
-                    MemoryMarker(isAvailable: false, onTap: viewModel.onTapUnavailableMemory)
+                    MemoryMarker(isAvailable: false) { viewModel.onTapUnavailableMemory() }
                 }
             }
             
         }
         .mapControls {
             MapUserLocationButton()
+        }
+        .overlay(alignment: .center) {
+            if viewModel.isOverlayVisible {
+                Color.black.opacity(0.2).ignoresSafeArea()
+                
+                if let memory = viewModel.clickedMemory {
+                    NearMemoryOverlay(memory: memory, onButtonTap: viewModel.dismissOverlay)
+                        .transition(.asymmetric(insertion: .scale, removal: .opacity))
+                } else {
+                    DistantMemoryOverlay(onButtonTap: viewModel.dismissOverlay)
+                        .transition(.asymmetric(insertion: .scale, removal: .opacity))
+                }
+            }
         }
         .task() {
             do {
@@ -46,6 +58,7 @@ struct MapView: View {
             
         }
     }
+    
 }
 
 #Preview {

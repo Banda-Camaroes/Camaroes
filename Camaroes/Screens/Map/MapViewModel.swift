@@ -21,6 +21,9 @@ class MapViewModel: ObservableObject {
     @Published var availableMemories: [Memory] = []
     @Published var unavailableMemories: [Memory] = []
     
+    @Published var clickedMemory: Memory?
+    @Published var isOverlayVisible: Bool = false
+    
     init(
         locationService: LocationService = LocationService(),
     ) {
@@ -44,12 +47,24 @@ class MapViewModel: ObservableObject {
         filterMemoriesByDistance(memories, center: location)
     }
     
-    func onTapAvailableMemory() {
-        print("hey")
+    func onTapAvailableMemory(_ memory: Memory) {
+        clickedMemory = memory
+        withAnimation {
+            isOverlayVisible = true
+        }
     }
     
     func onTapUnavailableMemory() {
-        print("affs")
+        withAnimation {
+            isOverlayVisible = true
+        }
+    }
+    
+    func dismissOverlay() {
+        clickedMemory = nil
+        withAnimation {
+            isOverlayVisible = false
+        }
     }
     
     // Filtrar com distâncias reais entre pontos CLLocation 2D
