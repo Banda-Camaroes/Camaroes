@@ -8,7 +8,7 @@
 import SwiftUI
 import MapKit
 
-struct MapView: View {
+struct MapView3: View {
     
     var authVM = LoginViewModel()
     var searchService = SearchService()
