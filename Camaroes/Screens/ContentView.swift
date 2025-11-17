@@ -12,14 +12,16 @@ struct ContentView: View {
     @EnvironmentObject private var userManager: UserManager
     
     var body: some View {
-        Group {
-            if userManager.userSession != nil {
-                MapView()
-            } else {
-                HomeView()
-                
-            }
-        }
+        MapView()
+            .preferredColorScheme(.light)
+        //        Group {
+        //            if userManager.userSession != nil {
+        //                MapView()
+        //            } else {
+        //                HomeView()
+        //
+        //            }
+        //        }
     }
 }
 

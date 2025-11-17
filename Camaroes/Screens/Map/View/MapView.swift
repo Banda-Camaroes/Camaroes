@@ -1,0 +1,81 @@
+//
+//  MapView.swift
+//  Camaroes
+//
+//  Created by Tiago Prestes on 15/11/25.
+//
+
+import SwiftUI
+import CoreLocation
+import MapKit
+
+struct MapView: View {
+    @StateObject private var viewModel = MapViewModel()
+    
+    var body: some View {
+        
+        Map(position: $viewModel.camera) {
+            UserAnnotation()
+            
+            ForEach(viewModel.availableMemories) { memory in
+                let coordinate = CLLocationCoordinate2D(latitude: memory.latitude, longitude: memory.longitude)
+                Annotation("", coordinate: coordinate) {
+                    MemoryMarker(isAvailable: true) { viewModel.onTapAvailableMemory(memory) }
+                }
+            }
+            
+            ForEach(viewModel.unavailableMemories) { memory in
+                let coordinate = CLLocationCoordinate2D(latitude: memory.latitude, longitude: memory.longitude)
+                Annotation("", coordinate: coordinate) {
+                    MemoryMarker(isAvailable: false) { viewModel.onTapUnavailableMemory() }
+                }
+            }
+            
+        }
+        .mapControls {
+            MapUserLocationButton()
+        }
+        .safeAreaInset(edge: .bottom, alignment: .trailing) {
+            ActionButton(onButtonTap: viewModel.onTapActionButton)
+                .offset(x: -24)
+        }
+        .overlay(alignment: .center) {
+            if viewModel.isOverlayVisible {
+                Color.black.opacity(0.2).ignoresSafeArea()
+                
+                if let memory = viewModel.clickedMemory {
+                    NearMemoryOverlay(memory: memory, onButtonTap: viewModel.dismissOverlay)
+                        .transition(.asymmetric(insertion: .scale, removal: .opacity))
+                } else if viewModel.isAddingMemory {
+                    CreateMemoryOverlay(
+                        titleText: $viewModel.titleText,
+                        descriptionText: $viewModel.descriptionText,
+                        onAdd: {
+                            Task { try await viewModel.createMemory()  }
+                        },
+                        onCancel: viewModel.dismissOverlay
+                    )
+                    .transition(.opacity)
+                } else {
+                    DistantMemoryOverlay(onButtonTap: viewModel.dismissOverlay)
+                        .transition(.asymmetric(insertion: .scale, removal: .opacity))
+                }
+                
+            }
+        }
+        .task() {
+            do {
+                try await viewModel.loadMemoriesByGeospatialRange()
+            } catch {
+                // Caso falhe, fazer um fallback e mostrar mensagem de erro na tela.
+                print(error.localizedDescription)
+            }
+            
+        }
+    }
+    
+}
+
+#Preview {
+    MapView()
+}
