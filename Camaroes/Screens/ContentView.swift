@@ -13,11 +13,13 @@ struct ContentView: View {
     
     var body: some View {
         Group {
+            // MARK: A transição tá muito repentina. Ia ser interessante colocar uma animação
+            // MARK: Também seria legal por um aviso se o login/cadastro deu certo ou errado
+            // MARK: Após o cadastro, precisa redirecionar o usuário para login
             if userManager.userSession != nil {
                 MapView()
             } else {
-                HomeView()
-                
+                StartView()
             }
         }
     }

@@ -9,35 +9,48 @@ import SwiftUI
 
 struct RegisterView: View {
     
-    @State var registerVM = RegisterViewModel()
-    
-    @State private var email: String = ""
-    
-    @State private var password: String = ""
-    
-    @State private var userName: String = ""
+    @StateObject var viewModel = RegisterViewModel()
     
     var body: some View {
         
-        VStack {
-            Form{
-                TextField("Email", text: $email)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .padding()
+        VStack(spacing: 48) {
+            Text("Cadastro")
+                .font(.title.bold())
+            
+            VStack(spacing: 16) {
+                Input(
+                    type: .inline,
+                    label: "Apelido",
+                    placeholder: "Nome",
+                    text: $viewModel.username
+                )
                 
-                TextField("Nome", text: $userName)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .padding()
+                Input(
+                    type: .inline,
+                    label: "E-mail",
+                    placeholder: "seunome@email.com",
+                    text: $viewModel.email
+                )
                 
-                SecureField("Senha", text: $password)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .padding()
-                
-                Button("Criar Conta") {
-                    registerVM.registerUser(email: email, password: password, userName: userName)
-                }
+                Input(
+                    type: .secure ,
+                    label: "Senha",
+                    placeholder: "Insira sua senha aqui",
+                    text: $viewModel.password
+                )
             }
+            
+            RoundedButton(
+                type: .filled,
+                label: "Prosseguir",
+                onButtonTap: { Task {await viewModel.registerUser()} }
+            )
+                .disabled(!viewModel.shouldContinue)
+            
         }
+        .frame(maxHeight: .infinity)
+        .padding(.horizontal, 24)
+        .background(.appBackground).ignoresSafeArea()
     }
 }
 

@@ -9,33 +9,41 @@ import SwiftUI
 
 struct LoginView: View {
     
-    @State var loginVM = LoginViewModel()
-    
-    @State private var email: String = ""
-    
-    @State private var password: String = ""
-    
-    @State private var userName: String = ""
+    @StateObject var viewModel = LoginViewModel()
     
     var body: some View {
         
-        VStack {
-            Form{
+        VStack(spacing: 48) {
+            Text("Login")
+                .font(.title.bold())
+            
+            VStack(spacing: 16) {
+                Input(
+                    type: .inline,
+                    label: "E-mail",
+                    placeholder: "seunome@email.com",
+                    text: $viewModel.email
+                )
                 
-                TextField("Email", text: $email)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .padding()
-                
-                SecureField("Senha", text: $password)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .padding()
-                
-                Button("Entrar na Conta") {
-                    loginVM.signInWithEmailAndPassword(email: email, password: password)
-                    
-                }
+                Input(
+                    type: .secure ,
+                    label: "Senha",
+                    placeholder: "Insira sua senha aqui",
+                    text: $viewModel.password
+                )
             }
+            
+            RoundedButton(
+                type: .filled,
+                label: "Prosseguir",
+                onButtonTap: { Task {await viewModel.loginUser()} }
+            )
+            .disabled(!viewModel.shouldContinue)
+            
         }
+        .frame(maxHeight: .infinity)
+        .padding(.horizontal, 24)
+        .background(.appBackground).ignoresSafeArea()
     }
 }
 
