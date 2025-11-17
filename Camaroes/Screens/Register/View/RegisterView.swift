@@ -18,9 +18,26 @@ struct RegisterView: View {
                 .font(.title.bold())
             
             VStack(spacing: 16) {
-                Input(type: .inline, label: "Apelido", text: $viewModel.username)
-                Input(type: .inline, label: "E-mail", text: $viewModel.email)
-                Input(type: .secure ,label: "Senha", text: $viewModel.password)
+                Input(
+                    type: .inline,
+                    label: "Apelido",
+                    placeholder: "Nome",
+                    text: $viewModel.username
+                )
+                
+                Input(
+                    type: .inline,
+                    label: "E-mail",
+                    placeholder: "seunome@email.com",
+                    text: $viewModel.email
+                )
+                
+                Input(
+                    type: .secure ,
+                    label: "Senha",
+                    placeholder: "Insira sua senha aqui",
+                    text: $viewModel.password
+                )
             }
             
             RoundedButton(
@@ -31,7 +48,9 @@ struct RegisterView: View {
                 .disabled(!viewModel.shouldContinue)
             
         }
+        .frame(maxHeight: .infinity)
         .padding(.horizontal, 24)
+        .background(.appBackground).ignoresSafeArea()
     }
 }
 

@@ -29,6 +29,7 @@ struct CamaroesApp: App {
         WindowGroup {
             NavigationView {
                 ContentView()
+                    .preferredColorScheme(.light)
                     .environmentObject(userManager)
             }
         }

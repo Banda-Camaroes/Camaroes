@@ -25,8 +25,19 @@ struct CreateMemoryOverlay: View {
                 .fontWeight(.semibold)
             
             VStack(spacing: 16) {
-                Input(type: .inline, label: "Título", text: $titleText)
-                Input(type: .multiline, label: "Texto", text: $descriptionText)
+                Input(
+                    type: .inline,
+                    label: "Título",
+                    placeholder: "Praia com amigos!",
+                    text: $titleText
+                )
+                
+                Input(
+                    type: .multiline,
+                    label: "Texto",
+                    placeholder: "Hoje fui à praia com meus amigos, tomamos banho de mar e comemos sorvete",
+                    text: $descriptionText
+                )
             }
             
             VStack(spacing: 8) {

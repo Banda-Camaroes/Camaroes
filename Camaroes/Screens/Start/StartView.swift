@@ -38,15 +38,15 @@ struct StartView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 32)
-            
             .navigationDestination(for: ScreenNavigation.self) { screen in
                 switch screen {
                 case .login: LoginView()
                 case .register: RegisterView()
                 }
             }
-            
+            .background(.appBackground)
         }
+        .background(.appBackground).ignoresSafeArea()
     }
 }
 
