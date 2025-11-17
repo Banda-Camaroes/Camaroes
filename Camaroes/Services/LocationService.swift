@@ -13,10 +13,12 @@ class LocationService: NSObject, CLLocationManagerDelegate, ObservableObject {
     
     @Published var isAuthorized: Bool = false
     @Published var location: CLLocation?
+    @Published var onSignificantLocationUpdate: ((CLLocation) -> Void)?
     
     override init() {
         super.init()
         manager.delegate = self
+        manager.distanceFilter = 30 // Distância mínima que precisa se mover para chamar didUpdateLocation()
     }
     
     func requestAuthorization() {
@@ -61,6 +63,7 @@ class LocationService: NSObject, CLLocationManagerDelegate, ObservableObject {
         // the most recent location update is at the end of the array (Apple Docs)
         guard let updatedLocation = locations.last else { return }
         location = updatedLocation
+        onSignificantLocationUpdate?(updatedLocation)
     }
     
     func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {

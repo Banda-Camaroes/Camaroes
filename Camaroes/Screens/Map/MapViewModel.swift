@@ -11,20 +11,24 @@ import MapKit
 
 @MainActor
 class MapViewModel: ObservableObject {
-    // MARK: POR ENQUANTO, RAIO TOTAL DE BUSCA ESTÁ EM 500m E O RAIO VISÍVEL EM 200m
+    // Por enquanto, o RAIO TOTAL DE BUSCA está em 500m e o RAIO VISÍVEL em 200m
     private let VISIBLE_RADIUS: Double = 200
     
     private var locationService: LocationService
     private let firestoreService = FirestoreService<Memory>()
     
+    // Variáveis de mapa
     @Published var camera: MapCameraPosition = .userLocation(followsHeading: true, fallback: .automatic)
+    private var allMemories: [Memory] = []
     @Published var availableMemories: [Memory] = []
     @Published var unavailableMemories: [Memory] = []
     
+    // Variáveis de overlay
     @Published var clickedMemory: Memory?
     @Published var isOverlayVisible: Bool = false
     @Published var isAddingMemory: Bool = false
     
+    // Variáveis de formulário
     @Published var titleText: String = ""
     @Published var descriptionText: String = ""
     
@@ -33,11 +37,19 @@ class MapViewModel: ObservableObject {
     ) {
         self.locationService = locationService
         locationService.startUpdatingLocation()
+        
+        locationService.onSignificantLocationUpdate = { [weak self] newLocation in
+            guard let self else { return }
+            self.updateMemoryAccessBasedOnMovement()
+        }
     }
+    
+    // TODO: fazer request a cada tantos minutos? (3)
+    // TODO: manter as memórias que ele já passou nessa sessão no mapa (2)
     
     // Adicionar uma memória
     //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
-    func addMemory() async throws {
+    func createMemory() async throws {
         guard let location = locationService.location else {
             throw LocationException.noLocationLoaded
         }
@@ -60,7 +72,7 @@ class MapViewModel: ObservableObject {
         resetInputFields()
         dismissOverlay()
     }
-
+    
     
     // Buscar memórias com base em raio (metros)
     //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
@@ -75,7 +87,8 @@ class MapViewModel: ObservableObject {
             radius: radius
         )
         
-        filterMemoriesByDistance(memories, center: location)
+        allMemories = memories
+        filterMemoriesByDistance(center: location)
     }
     
     func onTapAvailableMemory(_ memory: Memory) {
@@ -107,18 +120,42 @@ class MapViewModel: ObservableObject {
         }
     }
     
-    // Filtrar com distâncias reais entre pontos CLLocation 2D
-    // Delimitar memórias inacessíveis
-    private func filterMemoriesByDistance(_ memories: [Memory], center: CLLocation) {
-        for memory in memories {
+    // Filtrar com distâncias reais entre pontos CLLocation 2D e delimitar memórias inacessíveis
+    private func filterMemoriesByDistance(center: CLLocation) {
+        var available: [Memory] = []
+        var unavailable: [Memory] = []
+        
+        for memory in allMemories {
             let point = CLLocation(latitude: memory.latitude, longitude: memory.longitude)
             let distance = center.distance(from: point)
-            distance >= VISIBLE_RADIUS ? unavailableMemories.append(memory) : availableMemories.append(memory)
+            distance >= VISIBLE_RADIUS ? unavailable.append(memory) : available.append(memory)
+        }
+        
+        withAnimation {
+            availableMemories = available
+            unavailableMemories = unavailable
         }
     }
     
     private func resetInputFields() {
         titleText = ""
         descriptionText = ""
+    }
+    
+    // Pega o valor da localização em um ponto específico (não é uma referência)
+    // A ideia é usar isso para saber o quanto o usuário andou e  atualizar o acesso as memórias
+    // Para otimizar, pensei em atualizar o acesso a cada 20 ou 30 metros percorridos
+    //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
+    private func updateMemoryAccessBasedOnMovement() {
+        do {
+            guard let location = locationService.location else {
+                throw LocationException.noLocationLoaded
+            }
+            
+            filterMemoriesByDistance(center: location)
+            print("oi, ativei")
+        } catch {
+            print(error.localizedDescription)
+        }
     }
 }
