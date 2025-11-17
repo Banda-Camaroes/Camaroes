@@ -9,34 +9,48 @@ import SwiftUI
 
 struct RegisterView: View {
     
-    @State var registerVM = RegisterViewModel()
+    @StateObject var viewModel = RegisterViewModel()
     
-    @State private var email: String = ""
-    
-    @State private var password: String = ""
-    
-    @State private var userName: String = ""
-        
     var body: some View {
         
-        VStack {
-            TextField("Email", text: $email)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
+        VStack(spacing: 48) {
+            Text("Cadastro")
+                .font(.title.bold())
             
-            TextField("Nome", text: $userName)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
-            
-            SecureField("Senha", text: $password)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
-            
-            Button("Criar Conta") {
-                registerVM.registerUser(email: email, password: password, userName: userName)
-        
+            VStack(spacing: 16) {
+                Input(
+                    type: .inline,
+                    label: "Apelido",
+                    placeholder: "Nome",
+                    text: $viewModel.username
+                )
+                
+                Input(
+                    type: .inline,
+                    label: "E-mail",
+                    placeholder: "seunome@email.com",
+                    text: $viewModel.email
+                )
+                
+                Input(
+                    type: .secure ,
+                    label: "Senha",
+                    placeholder: "Insira sua senha aqui",
+                    text: $viewModel.password
+                )
             }
+            
+            RoundedButton(
+                type: .filled,
+                label: "Prosseguir",
+                onButtonTap: { Task {await viewModel.registerUser()} }
+            )
+                .disabled(!viewModel.shouldContinue)
+            
         }
+        .frame(maxHeight: .infinity)
+        .padding(.horizontal, 24)
+        .background(.appBackground).ignoresSafeArea()
     }
 }
 

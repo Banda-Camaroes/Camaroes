@@ -10,9 +10,16 @@ import SwiftUI
 
 @MainActor
 class LoginViewModel: ObservableObject {
-    
+    // Variáveis AuthStore
     @Published var isLoading = false
     @Published var authError: AuthErrors?
+    
+    // Variáveis de formulário
+    @Published var email: String = ""
+    @Published var password: String = ""
+    var shouldContinue: Bool {
+        !email.isEmpty && !password.isEmpty
+    }
     
     private let authService: any AuthProtocol
 
@@ -22,33 +29,24 @@ class LoginViewModel: ObservableObject {
         self.authService = authService
     }
     
-    func executeRequest(_ request: @escaping () async throws -> Void) {
+    func loginUser() async {
         isLoading = true
         authError = nil
         
-        Task {
-            do {
-                try await request()
-            } catch let error as AuthErrors {
-                self.authError = error
-                NSLog("Auth Error: \(error.localizedDescription)")
-            } catch {
-                self.authError = .unknown(error)
-                NSLog("Unknown Error: \(error.localizedDescription)")
-            }
-            isLoading = false
+        let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        do {
+            try await authService.signInWithEmailAndPassword(email: cleanEmail, password: cleanPassword)
+            NSLog("User registered successfully")
+        } catch let error as AuthErrors {
+            self.authError = error
+            NSLog("Auth Error: \(error.localizedDescription)")
+        } catch {
+            self.authError = .unknown(error)
+            NSLog("Unknown Error: \(error.localizedDescription)")
         }
-    }
-    
-    func signInWithEmailAndPassword(email: String, password: String){
-        executeRequest { [weak self] in
-            try await self?.authService.signInWithEmailAndPassword(email: email, password: password)
-        }
-    }
-    
-    func signOut(){
-        executeRequest { [weak self] in
-            try await self?.authService.signOut()
-        }
+        
+        isLoading = false
     }
 }

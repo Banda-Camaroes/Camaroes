@@ -11,18 +11,21 @@ import UIKit
 enum InputType {
     case inline
     case multiline
+    case secure
 }
 
 struct Input: View {
     var type: InputType
     var label: String
+    var placeholder: String
     @Binding var text: String
     
     @FocusState var isFocused: Bool
     
-    init(type: InputType, label:String, text: Binding<String>) {
+    init(type: InputType, label:String, placeholder: String, text: Binding<String>) {
         self.type = type
         self.label = label
+        self.placeholder = placeholder
         self._text = text
         
         UITextView.appearance().textContainerInset = .init(top: 16, left: 12, bottom: 16, right: 12)
@@ -36,18 +39,16 @@ struct Input: View {
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
-            if type == .inline {
-                inlineField
-            } else {
-                multilineField
+            switch type {
+            case .inline: inlineField
+            case .multiline: multilineField
+            case .secure: secureField
             }
-            
         }
     }
     
     var inlineField: some View {
-        TextField("Praia com amigos!", text: $text)
-            .foregroundStyle(.tertiary)
+        TextField(placeholder, text: $text)
             .padding(.horizontal, 16)
             .padding(.vertical, 16)
             .background()
@@ -62,7 +63,7 @@ struct Input: View {
                 .clipShape(.rect(cornerRadius: 24))
             
             if text.isEmpty {
-                Text("Hoje fui à praia com meus amigos, tomamos banho de mar e comemos sorvete")
+                Text(placeholder)
                     .font(.callout)
                     .foregroundStyle(.tertiary)
                     .padding()
@@ -73,9 +74,17 @@ struct Input: View {
             isFocused = true
         }
     }
+    
+    var secureField: some View {
+        SecureField(placeholder, text: $text)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
+            .background()
+            .clipShape(.capsule)
+    }
 }
 
 #Preview {
     @State var text: String = ""
-    Input(type: .inline, label: "Teste", text: $text)
+    Input(type: .secure, label: "Teste", placeholder: "Insira sua senha", text: $text)
 }
