@@ -13,8 +13,7 @@ struct AuthenticationService: AuthProtocol{
     
     func getUserUID() async throws -> String {
         guard let uid = Auth.auth().currentUser?.uid else {
-            NSLog("No user ID found")
-            return "noID"
+            throw AuthErrors.userNotFound
         }
         return uid
     }

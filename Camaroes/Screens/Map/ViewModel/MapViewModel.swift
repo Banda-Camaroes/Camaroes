@@ -15,7 +15,9 @@ class MapViewModel: ObservableObject {
     private let VISIBLE_RADIUS: Double = 200
     
     private var locationService: LocationService
-    private let firestoreService = FirestoreService<Memory>()
+    private let authService = AuthenticationService()
+    private let memoryService = FirestoreService<Memory>()
+    private let userService = FirestoreService<User>()
     
     // Variáveis de mapa
     @Published var camera: MapCameraPosition = .userLocation(followsHeading: true, fallback: .automatic)
@@ -54,20 +56,23 @@ class MapViewModel: ObservableObject {
             throw LocationException.noLocationLoaded
         }
         
+        // Pegar informações do usuário autenticado
+        let userId = try await authService.getUserUID()
+        let user = try await getUserById(userId)
+        
         if titleText.isEmpty || descriptionText.isEmpty {
             return
         }
         
-        // Aqui pegaria informações do usuário loggado por meio de UserManager
         let memory = Memory(
             title: titleText,
             description: descriptionText,
-            userId: "123",
-            username: "tigas",
+            userId: user.id,
+            username: user.userName,
             coordinates: location.coordinate
         )
         
-        let _ = try await firestoreService.insertDocument(memory, to: "Memories")
+        let _ = try await memoryService.insertDocument(memory, to: "Memories")
         availableMemories.append(memory)
         resetInputFields()
         dismissOverlay()
@@ -81,7 +86,7 @@ class MapViewModel: ObservableObject {
             throw LocationException.noLocationLoaded
         }
         
-        let memories = try await firestoreService.getDocumentsByGeospatialRange(
+        let memories = try await memoryService.getDocumentsByGeospatialRange(
             from: "Memories",
             center: location.coordinate,
             radius: radius
@@ -118,6 +123,17 @@ class MapViewModel: ObservableObject {
         } completion: {
             self.clickedMemory = nil
         }
+    }
+    
+    // Encontrar o usuário que está criando a memória
+    private func getUserById(_ id: String) async throws -> User {
+        // Talvez seja interessante colocar um limite no service para essa query. Ou criar uma função que retorna somente um.
+        let users = try await userService.getDocuments(from: "Users", where: "id", isEqualTo: id)
+        guard let user = users.first else {
+            throw FirestoreException.documentNotFound
+        }
+        
+        return user
     }
     
     // Filtrar com distâncias reais entre pontos CLLocation 2D e delimitar memórias inacessíveis

@@ -11,6 +11,7 @@ import Foundation
 enum AuthErrors: Error {
     case invalidCredentials
     case userAlreadyExists
+    case userNotFound
     case weakPassword
     case networkErrors
     case unknown(Error)
@@ -24,6 +25,9 @@ enum AuthErrors: Error {
             
         case .userAlreadyExists:
             return "User already exists"
+            
+        case .userNotFound:
+            return "User not found"
             
         case .weakPassword:
             return "Weak password"
