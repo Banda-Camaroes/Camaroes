@@ -11,6 +11,7 @@ import UIKit
 enum InputType {
     case inline
     case multiline
+    case secure
 }
 
 struct Input: View {
@@ -36,18 +37,16 @@ struct Input: View {
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
-            if type == .inline {
-                inlineField
-            } else {
-                multilineField
+            switch type {
+            case .inline: inlineField
+            case .multiline: multilineField
+            case .secure: secureField
             }
-            
         }
     }
     
     var inlineField: some View {
         TextField("Praia com amigos!", text: $text)
-            .foregroundStyle(.tertiary)
             .padding(.horizontal, 16)
             .padding(.vertical, 16)
             .background()
@@ -73,9 +72,17 @@ struct Input: View {
             isFocused = true
         }
     }
+    
+    var secureField: some View {
+        SecureField("Insira sua senha", text: $text)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
+            .background()
+            .clipShape(.capsule)
+    }
 }
 
 #Preview {
     @State var text: String = ""
-    Input(type: .inline, label: "Teste", text: $text)
+    Input(type: .secure, label: "Teste", text: $text)
 }

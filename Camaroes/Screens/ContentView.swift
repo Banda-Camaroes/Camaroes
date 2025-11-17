@@ -12,8 +12,9 @@ struct ContentView: View {
     @EnvironmentObject private var userManager: UserManager
     
     var body: some View {
-        MapView()
-            .preferredColorScheme(.light)
+        StartView()
+//        MapView()
+//            .preferredColorScheme(.light)
         //        Group {
         //            if userManager.userSession != nil {
         //                MapView()

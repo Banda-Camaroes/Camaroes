@@ -10,13 +10,21 @@ import SwiftUI
 
 @MainActor
 class RegisterViewModel: ObservableObject {
-    
+    // Variáveis FirestoreAuth
     @Published var isLoading = false
     @Published var authError: AuthErrors?
     
+    // Variáveis de formulário
+    @Published var username: String = ""
+    @Published var email: String = ""
+    @Published var password: String = ""
+    var shouldContinue: Bool {
+        !email.isEmpty && !password.isEmpty && !username.isEmpty
+    }
+    
     private let authService: any AuthProtocol
     private let firestoreService: any FirestoreProtocol
-
+    
     init(
         authService: any AuthProtocol = AuthenticationService(),
         firestoreService: any FirestoreProtocol = FirestoreService<User>()
@@ -25,41 +33,32 @@ class RegisterViewModel: ObservableObject {
         self.firestoreService = firestoreService
     }
     
-    func executeRequest(_ request: @escaping () async throws -> Void) {
+    // No catch, lançar mensagem de erro e mostrar na tela (Toast?)
+    func registerUser() async {
         isLoading = true
         authError = nil
         
-        Task {
-            do {
-                try await request()
-            } catch let error as AuthErrors {
-                self.authError = error
-                NSLog("Auth Error: \(error.localizedDescription)")
-            } catch {
-                self.authError = .unknown(error)
-                NSLog("Unknown Error: \(error.localizedDescription)")
-            }
-            isLoading = false
+        let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanUsername = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        do {
+            let userId = try await authService.registerWithEmailAndPassword(
+                email: cleanEmail,
+                password: cleanPassword
+            )
+            let user = User(id: userId, userName: cleanUsername, email: cleanEmail)
+            let _ = try await firestoreService.registerUser(user, to: "Users")
+            
+            NSLog("User registered successfully")
+        } catch let error as AuthErrors {
+            self.authError = error
+            NSLog("Auth Error: \(error.localizedDescription)")
+        } catch {
+            self.authError = .unknown(error)
+            NSLog("Unknown Error: \(error.localizedDescription)")
         }
+        
+        isLoading = false
     }
-    
-    func registerUser(email: String, password: String, userName: String) {
-        executeRequest { [weak self] in
-            
-            let userID = try await self?.authService.registerWithEmailAndPassword(email: email, password: password)
-            
-            guard let validUserID = userID else {
-                        NSLog("Error, null ID to register company")
-                        return
-            }
-            
-            let user = User(id: validUserID, userName: userName, email: email)
-            
-            let _ = try await self?.firestoreService.registerUser(user, to: "Users")
-    
-            
-            NSLog("User registed successfully")
-        }
-    }
-    
 }
