@@ -16,21 +16,24 @@ struct LoginView: View {
     @State private var password: String = ""
     
     @State private var userName: String = ""
-        
+    
     var body: some View {
         
         VStack {
-            TextField("Email", text: $email)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
-            
-            SecureField("Senha", text: $password)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding()
-            
-            Button("Entrar na Conta") {
-                loginVM.signInWithEmailAndPassword(email: email, password: password)
-        
+            Form{
+                
+                TextField("Email", text: $email)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .padding()
+                
+                SecureField("Senha", text: $password)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .padding()
+                
+                Button("Entrar na Conta") {
+                    loginVM.signInWithEmailAndPassword(email: email, password: password)
+                    
+                }
             }
         }
     }
