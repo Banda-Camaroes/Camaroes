@@ -74,6 +74,7 @@ class MapViewModel: ObservableObject {
         
         let _ = try await memoryService.insertDocument(memory, to: "Memories")
         availableMemories.append(memory)
+        allMemories.append(memory)
         resetInputFields()
         dismissOverlay()
     }
