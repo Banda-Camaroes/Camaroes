@@ -43,6 +43,7 @@ struct Toast: View {
         .foregroundStyle(.white)
         .background(background)
         .clipShape(.rect(cornerRadius: 24))
+        .glassEffect(.clear, in: .rect(cornerRadius: 24))
     }
 }
 
