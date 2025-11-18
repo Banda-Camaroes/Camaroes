@@ -13,7 +13,6 @@ struct RegisterView: View {
     @StateObject private var keyboard = KeyboardObserver()
     
     var body: some View {
-        
         VStack(spacing: 48) {
             Text("Cadastro")
                 .font(.title.bold())
@@ -25,16 +24,14 @@ struct RegisterView: View {
                     placeholder: "Nome",
                     text: $viewModel.username
                 )
-                
                 Input(
                     type: .inline,
                     label: "E-mail",
                     placeholder: "seunome@email.com",
                     text: $viewModel.email
                 )
-                
                 Input(
-                    type: .secure ,
+                    type: .secure,
                     label: "Senha",
                     placeholder: "Insira sua senha aqui",
                     text: $viewModel.password
@@ -44,34 +41,28 @@ struct RegisterView: View {
             RoundedButton(
                 type: .filled,
                 label: "Prosseguir",
-                onButtonTap: { Task {await viewModel.registerUser()} }
+                onButtonTap: { Task { await viewModel.registerUser() } }
             )
             .disabled(!viewModel.shouldContinue)
-            
         }
         .frame(maxHeight: .infinity, alignment: .center)
+        
+        // Composição e animação
         .padding(.horizontal, 24)
-        .padding(.bottom, keyboard.keyboardHeight * 0.4) // teclado
-        .background(.appBackground)
+        .padding(.bottom, keyboard.keyboardHeight * 0.4) // mover o teclado quando digita
         .animation(.easeInOut(duration: 0.28), value: keyboard.keyboardHeight) // anima suavemente
+        
+        // Overlay
+        .background(.appBackground)
         .overlay(alignment: .top) {
-            if viewModel.isOverlayVisible {
-                
-                if let authError = viewModel.authError {
-                    Toast(type: .failure, label: authError.localizedDescription)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 114)
-                        .transition(.move(edge: .top))
-                } else {
-                    Toast(type: .success, label: "Tudo certo! Seu cadastro foi realizado com sucesso.")
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 114)
-                        .transition(.move(edge: .top))
-                }
-                
+            if viewModel.isOverlayVisible, let authError = viewModel.authError {
+                Toast(type: .failure, label: authError.localizedDescription)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 114)
+                    .transition(.move(edge: .top))
             }
         }
-        .ignoresSafeArea(.keyboard)
+        .ignoresSafeArea()
     }
 }
 
