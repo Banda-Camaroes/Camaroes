@@ -31,6 +31,10 @@ struct CreateMemoryOverlay: View {
                     placeholder: "Praia com amigos!",
                     text: $titleText
                 )
+                .onChange(of: titleText) {
+                    titleText = String(titleText.prefix(50))
+                }
+                // Limitar caracteres do título
                 
                 Input(
                     type: .multiline,
@@ -38,6 +42,7 @@ struct CreateMemoryOverlay: View {
                     placeholder: "Hoje fui à praia com meus amigos, tomamos banho de mar e comemos sorvete",
                     text: $descriptionText
                 )
+                .lineLimit(16)
             }
             
             VStack(spacing: 8) {
@@ -65,8 +70,8 @@ struct CreateMemoryOverlay: View {
 }
 
 #Preview {
-    @State var titleText: String = ""
-    @State var descriptionText: String = ""
+    @Previewable @State var titleText: String = ""
+    @Previewable @State var descriptionText: String = ""
     
     CreateMemoryOverlay(
         titleText: $titleText,
