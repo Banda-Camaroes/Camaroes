@@ -10,6 +10,7 @@ import SwiftUI
 struct LoginView: View {
     
     @StateObject var viewModel = LoginViewModel()
+    @StateObject private var keyboard = KeyboardObserver()
     
     var body: some View {
         
@@ -42,7 +43,9 @@ struct LoginView: View {
         }
         .frame(maxHeight: .infinity, alignment: .center)
         .padding(.horizontal, 24)
+        .padding(.bottom, keyboard.keyboardHeight * 0.4) // para o teclado
         .background(.appBackground)
+        .animation(.easeInOut(duration: 0.28), value: keyboard.keyboardHeight) // anima suavemente
         .overlay(alignment: .top) {
             if viewModel.isOverlayVisible, let authError = viewModel.authError {
                 Toast(type: .failure, label: authError.localizedDescription)
@@ -51,7 +54,7 @@ struct LoginView: View {
                     .transition(.move(edge: .top))
             }
         }
-        .ignoresSafeArea()
+        .ignoresSafeArea(.keyboard)
     }
 }
 

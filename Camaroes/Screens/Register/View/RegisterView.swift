@@ -10,6 +10,7 @@ import SwiftUI
 struct RegisterView: View {
     
     @StateObject var viewModel = RegisterViewModel()
+    @StateObject private var keyboard = KeyboardObserver()
     
     var body: some View {
         
@@ -50,7 +51,9 @@ struct RegisterView: View {
         }
         .frame(maxHeight: .infinity, alignment: .center)
         .padding(.horizontal, 24)
+        .padding(.bottom, keyboard.keyboardHeight * 0.4) // teclado
         .background(.appBackground)
+        .animation(.easeInOut(duration: 0.28), value: keyboard.keyboardHeight) // anima suavemente
         .overlay(alignment: .top) {
             if viewModel.isOverlayVisible {
                 
@@ -68,7 +71,7 @@ struct RegisterView: View {
                 
             }
         }
-        .ignoresSafeArea()
+        .ignoresSafeArea(.keyboard)
     }
 }
 
