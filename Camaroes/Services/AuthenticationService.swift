@@ -29,6 +29,8 @@ struct AuthenticationService: AuthProtocol{
             switch AuthErrorCode(rawValue: error.code) {
             case .emailAlreadyInUse:
                 throw AuthErrors.userAlreadyExists
+            case .invalidEmail:
+                throw AuthErrors.invalidEmail
             case .weakPassword:
                 throw AuthErrors.weakPassword
             case .networkError:

@@ -45,12 +45,30 @@ struct RegisterView: View {
                 label: "Prosseguir",
                 onButtonTap: { Task {await viewModel.registerUser()} }
             )
-                .disabled(!viewModel.shouldContinue)
+            .disabled(!viewModel.shouldContinue)
             
         }
-        .frame(maxHeight: .infinity)
+        .frame(maxHeight: .infinity, alignment: .center)
         .padding(.horizontal, 24)
-        .background(.appBackground).ignoresSafeArea()
+        .background(.appBackground)
+        .overlay(alignment: .top) {
+            if viewModel.isOverlayVisible {
+                
+                if let authError = viewModel.authError {
+                    Toast(type: .failure, label: authError.localizedDescription)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 114)
+                        .transition(.move(edge: .top))
+                } else {
+                    Toast(type: .success, label: "Tudo certo! Seu cadastro foi realizado com sucesso.")
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 114)
+                        .transition(.move(edge: .top))
+                }
+                
+            }
+        }
+        .ignoresSafeArea()
     }
 }
 
