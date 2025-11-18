@@ -21,19 +21,19 @@ enum AuthErrors: Error {
         switch self {
             
         case .invalidCredentials:
-            return "Invalid credentials"
+            return "E-mail e/ou senha inválido(s). Tente novamente."
             
         case .userAlreadyExists:
-            return "User already exists"
+            return "Este usuário já está cadastrado."
             
         case .userNotFound:
-            return "User not found"
+            return "Usuário não encontrado."
             
         case .weakPassword:
-            return "Weak password"
+            return "Senha muito fraca."
             
         case .networkErrors:
-            return "Network error"
+            return "Erro de conexão. Tente novamente."
             
         case .unknown(let error):
             return error.localizedDescription

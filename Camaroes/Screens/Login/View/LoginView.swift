@@ -39,11 +39,19 @@ struct LoginView: View {
                 onButtonTap: { Task {await viewModel.loginUser()} }
             )
             .disabled(!viewModel.shouldContinue)
-            
         }
-        .frame(maxHeight: .infinity)
+        .frame(maxHeight: .infinity, alignment: .center)
         .padding(.horizontal, 24)
-        .background(.appBackground).ignoresSafeArea()
+        .background(.appBackground)
+        .overlay(alignment: .top) {
+            if viewModel.isOverlayVisible, let authError = viewModel.authError {
+                Toast(type: .failure, label: authError.localizedDescription)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 114)
+                    .transition(.move(edge: .top))
+            }
+        }
+        .ignoresSafeArea()
     }
 }
 
