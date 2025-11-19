@@ -18,13 +18,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		27DF33D62EBE7ACF00255BB7 /* Camaroes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Camaroes.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		27DF33D62EBE7ACF00255BB7 /* MeioFio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeioFio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		27DF33D82EBE7ACF00255BB7 /* Camaroes */ = {
+		27DF33D82EBE7ACF00255BB7 /* MeioFio */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Camaroes;
+			path = MeioFio;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -51,7 +51,7 @@
 		27DF33CD2EBE7ACF00255BB7 = {
 			isa = PBXGroup;
 			children = (
-				27DF33D82EBE7ACF00255BB7 /* Camaroes */,
+				27DF33D82EBE7ACF00255BB7 /* MeioFio */,
 				27DF33D72EBE7ACF00255BB7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -59,7 +59,7 @@
 		27DF33D72EBE7ACF00255BB7 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				27DF33D62EBE7ACF00255BB7 /* Camaroes.app */,
+				27DF33D62EBE7ACF00255BB7 /* MeioFio.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -67,9 +67,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		27DF33D52EBE7ACF00255BB7 /* Camaroes */ = {
+		27DF33D52EBE7ACF00255BB7 /* MeioFio */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 27DF33E12EBE7AD000255BB7 /* Build configuration list for PBXNativeTarget "Camaroes" */;
+			buildConfigurationList = 27DF33E12EBE7AD000255BB7 /* Build configuration list for PBXNativeTarget "MeioFio" */;
 			buildPhases = (
 				27DF33D22EBE7ACF00255BB7 /* Sources */,
 				27DF33D32EBE7ACF00255BB7 /* Frameworks */,
@@ -80,9 +80,9 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				27DF33D82EBE7ACF00255BB7 /* Camaroes */,
+				27DF33D82EBE7ACF00255BB7 /* MeioFio */,
 			);
-			name = Camaroes;
+			name = MeioFio;
 			packageProductDependencies = (
 				27F73E0C2EC4FB730062291F /* FirebaseAuth */,
 				27F73E0E2EC4FB730062291F /* FirebaseCore */,
@@ -94,7 +94,7 @@
 				27F73E1A2EC4FB730062291F /* FirebaseStorageCombine-Community */,
 			);
 			productName = Camaroes;
-			productReference = 27DF33D62EBE7ACF00255BB7 /* Camaroes.app */;
+			productReference = 27DF33D62EBE7ACF00255BB7 /* MeioFio.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -105,14 +105,14 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1640;
-				LastUpgradeCheck = 1640;
+				LastUpgradeCheck = 2610;
 				TargetAttributes = {
 					27DF33D52EBE7ACF00255BB7 = {
 						CreatedOnToolsVersion = 16.4;
 					};
 				};
 			};
-			buildConfigurationList = 27DF33D12EBE7ACF00255BB7 /* Build configuration list for PBXProject "Camaroes" */;
+			buildConfigurationList = 27DF33D12EBE7ACF00255BB7 /* Build configuration list for PBXProject "MeioFio" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -129,7 +129,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				27DF33D52EBE7ACF00255BB7 /* Camaroes */,
+				27DF33D52EBE7ACF00255BB7 /* MeioFio */,
 			);
 		};
 /* End PBXProject section */
@@ -214,6 +214,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -271,6 +272,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -349,7 +351,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		27DF33D12EBE7ACF00255BB7 /* Build configuration list for PBXProject "Camaroes" */ = {
+		27DF33D12EBE7ACF00255BB7 /* Build configuration list for PBXProject "MeioFio" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				27DF33DF2EBE7AD000255BB7 /* Debug */,
@@ -358,7 +360,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		27DF33E12EBE7AD000255BB7 /* Build configuration list for PBXNativeTarget "Camaroes" */ = {
+		27DF33E12EBE7AD000255BB7 /* Build configuration list for PBXNativeTarget "MeioFio" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				27DF33E22EBE7AD000255BB7 /* Debug */,
