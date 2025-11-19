@@ -29,6 +29,8 @@ struct AuthenticationService: AuthProtocol{
             switch AuthErrorCode(rawValue: error.code) {
             case .emailAlreadyInUse:
                 throw AuthErrors.userAlreadyExists
+            case .invalidCredential:
+                throw AuthErrors.invalidCredential
             case .invalidEmail:
                 throw AuthErrors.invalidEmail
             case .weakPassword:
@@ -48,8 +50,8 @@ struct AuthenticationService: AuthProtocol{
         } catch let error as NSError {
             
             switch AuthErrorCode(rawValue: error.code) {
-            case .wrongPassword, .userNotFound, .invalidEmail:
-                throw AuthErrors.invalidCredentials
+            case .wrongPassword, .userNotFound, .invalidEmail, .invalidCredential:
+                throw AuthErrors.invalidCredential
             case .networkError:
                 throw AuthErrors.networkErrors
             default:

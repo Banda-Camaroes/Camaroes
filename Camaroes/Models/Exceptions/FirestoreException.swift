@@ -20,4 +20,14 @@ enum FirestoreException: Error {
             return message
         }
     }
+    
+    var description: String {
+        switch self {
+        case .documentNotFound:
+            return "Não foi encontrado um documento correspondente."
+            
+        case .generalError(message: let message):
+            return message
+        }
+    }
 }

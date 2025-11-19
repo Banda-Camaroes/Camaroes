@@ -52,7 +52,7 @@ struct LoginView: View {
         .background(.appBackground)
         .overlay(alignment: .top) {
             if viewModel.isOverlayVisible, let authError = viewModel.authError {
-                Toast(type: .failure, label: authError.localizedDescription)
+                Toast(type: .failure, label: authError.readableDescription)
                     .padding(.horizontal, 24)
                     .padding(.vertical, 114)
                     .transition(.move(edge: .top))

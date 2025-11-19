@@ -13,6 +13,8 @@ class LocationService: NSObject, CLLocationManagerDelegate, ObservableObject {
     
     @Published var isAuthorized: Bool = false
     @Published var location: CLLocation?
+    
+    // Callback. Pode ser passada a partir de uma ViewModel
     @Published var onSignificantLocationUpdate: ((CLLocation) -> Void)?
     
     override init() {
@@ -41,9 +43,6 @@ class LocationService: NSObject, CLLocationManagerDelegate, ObservableObject {
         case .authorizedAlways, .authorizedWhenInUse:
             isAuthorized = true
             manager.requestLocation()
-            DispatchQueue.main.async {
-                self.location = manager.location
-            }
             break
             
         case .denied, .restricted:
