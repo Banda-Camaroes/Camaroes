@@ -63,15 +63,6 @@ struct MapView: View {
                 
             }
         }
-        .task() {
-            do {
-                try await viewModel.loadMemoriesByGeospatialRange()
-            } catch {
-                // Caso falhe, fazer um fallback e mostrar mensagem de erro na tela.
-                print(error.localizedDescription)
-            }
-            
-        }
     }
     
 }

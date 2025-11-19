@@ -8,6 +8,7 @@
 import SwiftUI
 import Foundation
 import MapKit
+import Combine
 
 @MainActor
 class MapViewModel: ObservableObject {
@@ -33,12 +34,27 @@ class MapViewModel: ObservableObject {
     // Variáveis de formulário
     @Published var titleText: String = ""
     @Published var descriptionText: String = ""
+
+    // Combine
+    private var cancellables = Set<AnyCancellable>()
     
     init(
         locationService: LocationService = LocationService(),
     ) {
         self.locationService = locationService
         locationService.startUpdatingLocation()
+        
+        // Observa a primeira atualização de location e chama loadMemoriesByGeospatialRange
+        // Por causa de prefix(1), o Publisher se resolve após a primeira atualização de location
+        // ps. $location funciona como ums stream: nil → nil → CLLocation(…) → CLLocation(…)
+        locationService.$location
+            .compactMap { $0 }
+            .prefix(1)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                Task { try? await self.loadMemoriesByGeospatialRange() }
+            }
+            .store(in: &cancellables)
         
         locationService.onSignificantLocationUpdate = { [weak self] newLocation in
             guard let self else { return }
@@ -160,7 +176,7 @@ class MapViewModel: ObservableObject {
     }
     
     // Pega o valor da localização em um ponto específico (não é uma referência)
-    // A ideia é usar isso para saber o quanto o usuário andou e  atualizar o acesso as memórias
+    // Isso é usado para saber o quanto o usuário andou e atualizar o acesso as memórias
     // Para otimizar, pensei em atualizar o acesso a cada 20 ou 30 metros percorridos
     //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
     private func updateMemoryAccessBasedOnMovement() {
@@ -170,7 +186,6 @@ class MapViewModel: ObservableObject {
             }
             
             filterMemoriesByDistance(center: location)
-            print("oi, ativei")
         } catch {
             print(error.localizedDescription)
         }
