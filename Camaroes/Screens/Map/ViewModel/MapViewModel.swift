@@ -112,7 +112,7 @@ class MapViewModel: ObservableObject {
     }
     
     // Buscar memórias com base em raio (metros)
-    func loadMemories(_ radius: Double = 500) async {
+    func loadMemories(_ radius: Double = 400) async {
         do {
             guard let location = locationService.location else {
                 throw LocationException.noLocationLoaded
