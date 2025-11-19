@@ -67,7 +67,7 @@ struct MapView: View {
         // Overlay de Toast
         .overlay(alignment: .top) {
             if viewModel.isToastVisible, let error = viewModel.toastError {
-                Toast(type: .failure, label: error.localizedDescription)
+                Toast(type: .failure, label: error.readableDescription)
                     .offset(y: -100) // Gambiarra para vir de fora da tela
                     .padding(.horizontal, 24)
                     .padding(.vertical, 48)

@@ -34,7 +34,7 @@ class MapViewModel: ObservableObject {
     @Published var isOverlayVisible: Bool = false
     @Published var isAddingMemory: Bool = false
     @Published var isToastVisible: Bool = false
-    @Published var toastError: Error? = nil
+    @Published var toastError: Error? = LocationException.noLocationLoaded
     
     // Variáveis de formulário
     @Published var titleText: String = ""
@@ -57,7 +57,7 @@ class MapViewModel: ObservableObject {
             .prefix(1)
             .sink { [weak self] _ in
                 guard let self else { return }
-                Task { try? await self.loadMemories() }
+                Task { await self.loadMemories() }
                 startAutoRefresh() // Iniciar timer para chamar API
             }
             .store(in: &cancellables)
@@ -112,22 +112,23 @@ class MapViewModel: ObservableObject {
     }
     
     // Buscar memórias com base em raio (metros)
-    //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
-    func loadMemories(_ radius: Double = 500) async throws {
-        showToast()
-        
-        guard let location = locationService.location else {
-            throw LocationException.noLocationLoaded
+    func loadMemories(_ radius: Double = 500) async {
+        do {
+            guard let location = locationService.location else {
+                throw LocationException.noLocationLoaded
+            }
+            
+            let memories = try await memoryService.getDocumentsByGeospatialRange(
+                from: "Memories",
+                center: location.coordinate,
+                radius: radius
+            )
+            
+            filterMemoriesByDistance(memories: memories, center: location)
+        } catch {
+            toastError = error
+            showToast()
         }
-        
-        let memories = try await memoryService.getDocumentsByGeospatialRange(
-            from: "Memories",
-            center: location.coordinate,
-            radius: radius
-        )
-        
-        filterMemoriesByDistance(memories: memories, center: location)
-        
     }
     
     func onTapAvailableMemory(_ memory: Memory) {
@@ -185,7 +186,7 @@ class MapViewModel: ObservableObject {
         // Talvez seja interessante colocar um limite no service para essa query. Ou criar uma função que retorna somente um.
         let users = try await userService.getDocuments(from: "Users", where: "id", isEqualTo: id)
         guard let user = users.first else {
-            throw FirestoreException.documentNotFound
+            throw AuthErrors.userNotFound
         }
         
         return user
@@ -230,7 +231,6 @@ class MapViewModel: ObservableObject {
     // Pega o valor da localização em um ponto específico (não é uma referência)
     // Isso é usado para saber o quanto o usuário andou e atualizar o acesso as memórias
     // Para otimizar, pensei em atualizar o acesso a cada 20 ou 30 metros percorridos
-    //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
     private func updateMemoryAccessBasedOnMovement() {
         do {
             guard let location = locationService.location else {
@@ -240,7 +240,8 @@ class MapViewModel: ObservableObject {
             let memories = availableMemories + unavailableMemories
             filterMemoriesByDistance(memories: memories, center: location)
         } catch {
-            print(error.localizedDescription)
+            toastError = error
+            showToast()
         }
     }
     
@@ -268,8 +269,8 @@ class MapViewModel: ObservableObject {
                     NSLog("Busca por novas memórias concluída")
                     try await Task.sleep(nanoseconds: refreshTimer)
                 } catch {
-                    // MARK: Mostrar toast ou notificação se der errado?
-                    NSLog(error.localizedDescription)
+                    toastError = error
+                    showToast()
                 }
             }
         }
