@@ -7,7 +7,7 @@
 
 import Foundation
 
-protocol MemoryProtocol: Identifiable, Codable {
+protocol MemoryProtocol: Identifiable, Codable, Hashable {
     var id: String { get }
     var userId: String { get set }
     var username: String { get set }

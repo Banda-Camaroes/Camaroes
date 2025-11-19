@@ -22,9 +22,12 @@ class MapViewModel: ObservableObject {
     
     // Variáveis de mapa
     @Published var camera: MapCameraPosition = .userLocation(followsHeading: true, fallback: .automatic)
-    private var allMemories: [Memory] = []
     @Published var availableMemories: [Memory] = []
     @Published var unavailableMemories: [Memory] = []
+    
+    // Variáveis de refresh para chamadas de API
+    private var autoRefreshTask: Task<Void, Never>? = nil
+    private var refreshTimer: UInt64 = 60 * 1_000_000_000 // 1 min
     
     // Variáveis de overlay
     @Published var clickedMemory: Memory?
@@ -34,7 +37,7 @@ class MapViewModel: ObservableObject {
     // Variáveis de formulário
     @Published var titleText: String = ""
     @Published var descriptionText: String = ""
-
+    
     // Combine
     private var cancellables = Set<AnyCancellable>()
     
@@ -52,7 +55,8 @@ class MapViewModel: ObservableObject {
             .prefix(1)
             .sink { [weak self] _ in
                 guard let self else { return }
-                Task { try? await self.loadMemoriesByGeospatialRange() }
+                Task { try? await self.loadMemories() }
+                startAutoRefresh() // Iniciar timer para chamar API
             }
             .store(in: &cancellables)
         
@@ -60,6 +64,10 @@ class MapViewModel: ObservableObject {
             guard let self else { return }
             self.updateMemoryAccessBasedOnMovement()
         }
+    }
+    
+    deinit {
+        autoRefreshTask?.cancel()
     }
     
     // TODO: fazer request a cada tantos minutos? (3)
@@ -89,16 +97,19 @@ class MapViewModel: ObservableObject {
         )
         
         let _ = try await memoryService.insertDocument(memory, to: "Memories")
-        availableMemories.append(memory)
-        allMemories.append(memory)
+        
         resetInputFields()
         dismissOverlay()
+        
+        withAnimation {
+            availableMemories.append(memory)
+        }
     }
     
     
     // Buscar memórias com base em raio (metros)
     //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
-    func loadMemoriesByGeospatialRange(_ radius: Double = 500) async throws {
+    func loadMemories(_ radius: Double = 500) async throws {
         guard let location = locationService.location else {
             throw LocationException.noLocationLoaded
         }
@@ -109,8 +120,7 @@ class MapViewModel: ObservableObject {
             radius: radius
         )
         
-        allMemories = memories
-        filterMemoriesByDistance(center: location)
+        filterMemoriesByDistance(memories: memories, center: location)
     }
     
     func onTapAvailableMemory(_ memory: Memory) {
@@ -153,12 +163,26 @@ class MapViewModel: ObservableObject {
         return user
     }
     
+    private func getMemoriesByGeospatialRange(_ radius: Double = 500) async throws -> [Memory] {
+        guard let location = locationService.location else {
+            throw LocationException.noLocationLoaded
+        }
+        
+        let memories = try await memoryService.getDocumentsByGeospatialRange(
+            from: "Memories",
+            center: location.coordinate,
+            radius: radius
+        )
+        
+        return memories
+    }
+    
     // Filtrar com distâncias reais entre pontos CLLocation 2D e delimitar memórias inacessíveis
-    private func filterMemoriesByDistance(center: CLLocation) {
+    private func filterMemoriesByDistance(memories: [Memory], center: CLLocation) {
         var available: [Memory] = []
         var unavailable: [Memory] = []
         
-        for memory in allMemories {
+        for memory in memories {
             let point = CLLocation(latitude: memory.latitude, longitude: memory.longitude)
             let distance = center.distance(from: point)
             distance >= VISIBLE_RADIUS ? unavailable.append(memory) : available.append(memory)
@@ -185,9 +209,41 @@ class MapViewModel: ObservableObject {
                 throw LocationException.noLocationLoaded
             }
             
-            filterMemoriesByDistance(center: location)
+            let memories = availableMemories + unavailableMemories
+            filterMemoriesByDistance(memories: memories, center: location)
         } catch {
             print(error.localizedDescription)
+        }
+    }
+    
+    // Busca memórias próximas no Firebase a cada X minutos
+    private func startAutoRefresh() {
+        autoRefreshTask = Task { [weak self] in
+            guard let self else { return }
+            
+            while !Task.isCancelled {
+                do {
+                    guard let location = locationService.location else {
+                        throw LocationException.noLocationLoaded
+                    }
+                    
+                    var localMemories = availableMemories + unavailableMemories
+                    let memories = try await self.getMemoriesByGeospatialRange()
+                    let newMemories = memories.filter { !localMemories.contains($0) }
+                    
+                    if newMemories.count > 0 {
+                        localMemories.append(contentsOf: newMemories)
+                        filterMemoriesByDistance(memories: localMemories, center: location)
+                        NSLog("Memórias novas encontradas e adicionadas no mapa")
+                    }
+
+                    NSLog("Busca por novas memórias concluídas")
+                    try await Task.sleep(nanoseconds: refreshTimer)
+                } catch {
+                    // MARK: Mostrar toast ou notificação se der errado?
+                    NSLog(error.localizedDescription)
+                }
+            }
         }
     }
 }
