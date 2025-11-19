@@ -33,6 +33,8 @@ class MapViewModel: ObservableObject {
     @Published var clickedMemory: Memory?
     @Published var isOverlayVisible: Bool = false
     @Published var isAddingMemory: Bool = false
+    @Published var isToastVisible: Bool = false
+    @Published var toastError: Error? = nil
     
     // Variáveis de formulário
     @Published var titleText: String = ""
@@ -70,46 +72,50 @@ class MapViewModel: ObservableObject {
         autoRefreshTask?.cancel()
     }
     
-    // TODO: fazer request a cada tantos minutos? (3)
     // TODO: manter as memórias que ele já passou nessa sessão no mapa (2)
     
     // Adicionar uma memória
-    //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
-    func createMemory() async throws {
-        guard let location = locationService.location else {
-            throw LocationException.noLocationLoaded
-        }
-        
-        // Pegar informações do usuário autenticado
-        let userId = try await authService.getUserUID()
-        let user = try await getUserById(userId)
-        
-        if titleText.isEmpty || descriptionText.isEmpty {
-            return
-        }
-        
-        let memory = Memory(
-            title: titleText,
-            description: descriptionText,
-            userId: user.id,
-            username: user.userName,
-            coordinates: location.coordinate
-        )
-        
-        let _ = try await memoryService.insertDocument(memory, to: "Memories")
-        
-        resetInputFields()
-        dismissOverlay()
-        
-        withAnimation {
-            availableMemories.append(memory)
+    func createMemory() async {
+        do {
+            guard let location = locationService.location else {
+                throw LocationException.noLocationLoaded
+            }
+            
+            // Pegar informações do usuário autenticado
+            let userId = try await authService.getUserUID()
+            let user = try await getUserById(userId)
+            
+            if titleText.isEmpty || descriptionText.isEmpty {
+                return
+            }
+            
+            let memory = Memory(
+                title: titleText,
+                description: descriptionText,
+                userId: user.id,
+                username: user.userName,
+                coordinates: location.coordinate
+            )
+            
+            let _ = try await memoryService.insertDocument(memory, to: "Memories")
+            
+            resetInputFields()
+            dismissOverlay()
+            
+            withAnimation {
+                availableMemories.append(memory)
+            }
+        } catch {
+            toastError = error
+            showToast()
         }
     }
-    
     
     // Buscar memórias com base em raio (metros)
     //MARK: N seria throw mas sim do/catch -> tratar error posteriormente
     func loadMemories(_ radius: Double = 500) async throws {
+        showToast()
+        
         guard let location = locationService.location else {
             throw LocationException.noLocationLoaded
         }
@@ -121,6 +127,7 @@ class MapViewModel: ObservableObject {
         )
         
         filterMemoriesByDistance(memories: memories, center: location)
+        
     }
     
     func onTapAvailableMemory(_ memory: Memory) {
@@ -149,6 +156,27 @@ class MapViewModel: ObservableObject {
             isAddingMemory = false
         } completion: {
             self.clickedMemory = nil
+        }
+    }
+    
+    func showToast() {
+        //Erro --> vem de ToastError
+        withAnimation(.easeInOut(duration: 1)) {
+            isToastVisible = true
+        }
+        
+        Task {
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            dismissToast()
+        }
+    }
+    
+    func dismissToast() {
+        withAnimation(.easeInOut(duration: 1)) {
+            isToastVisible = false
+        } completion: { [weak self]  in
+            guard let self else { return }
+            self.toastError = nil
         }
     }
     
@@ -236,8 +264,8 @@ class MapViewModel: ObservableObject {
                         filterMemoriesByDistance(memories: localMemories, center: location)
                         NSLog("Memórias novas encontradas e adicionadas no mapa")
                     }
-
-                    NSLog("Busca por novas memórias concluídas")
+                    
+                    NSLog("Busca por novas memórias concluída")
                     try await Task.sleep(nanoseconds: refreshTimer)
                 } catch {
                     // MARK: Mostrar toast ou notificação se der errado?

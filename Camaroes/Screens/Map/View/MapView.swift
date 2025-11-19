@@ -39,6 +39,7 @@ struct MapView: View {
             ActionButton(onButtonTap: viewModel.onTapActionButton)
                 .offset(x: -24)
         }
+        // Overlay de memórias
         .overlay(alignment: .center) {
             if viewModel.isOverlayVisible {
                 Color.black.opacity(0.2).ignoresSafeArea()
@@ -51,7 +52,7 @@ struct MapView: View {
                         titleText: $viewModel.titleText,
                         descriptionText: $viewModel.descriptionText,
                         onAdd: {
-                            Task { try await viewModel.createMemory()  }
+                            Task { await viewModel.createMemory()  }
                         },
                         onCancel: viewModel.dismissOverlay
                     )
@@ -61,6 +62,16 @@ struct MapView: View {
                         .transition(.asymmetric(insertion: .scale, removal: .opacity))
                 }
                 
+            }
+        }
+        // Overlay de Toast
+        .overlay(alignment: .top) {
+            if viewModel.isToastVisible, let error = viewModel.toastError {
+                Toast(type: .failure, label: error.localizedDescription)
+                    .offset(y: -100) // Gambiarra para vir de fora da tela
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 48)
+                    .transition(.move(edge: .top))
             }
         }
     }
