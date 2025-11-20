@@ -9,6 +9,7 @@ import SwiftUI
 import Foundation
 import MapKit
 import Combine
+import SwiftData
 
 @MainActor
 class MapViewModel: ObservableObject {
@@ -43,6 +44,9 @@ class MapViewModel: ObservableObject {
     // Combine
     private var cancellables = Set<AnyCancellable>()
     
+    // Cache
+    private var cache: MemoryCache?
+    
     init(
         locationService: LocationService = LocationService(),
     ) {
@@ -72,7 +76,9 @@ class MapViewModel: ObservableObject {
         autoRefreshTask?.cancel()
     }
     
-    // TODO: manter as memórias que ele já passou nessa sessão no mapa (2)
+    func setupCache(context: ModelContext) {
+        cache = MemoryCache(context: context)
+    }
     
     // Adicionar uma memória
     func createMemory() async {
@@ -118,11 +124,19 @@ class MapViewModel: ObservableObject {
                 throw LocationException.noLocationLoaded
             }
             
-            let memories = try await memoryService.getDocumentsByGeospatialRange(
+            var memories = try await memoryService.getDocumentsByGeospatialRange(
                 from: "Memories",
                 center: location.coordinate,
                 radius: radius
             )
+            
+            let cachedMemories = cache?.loadAll() ?? []
+            
+            if cache != nil {
+                NSLog("Cache carregou \(cachedMemories.count) memórias")
+            }
+            
+            memories.append(contentsOf: cachedMemories)
             
             filterMemoriesByDistance(memories: memories, center: location)
         } catch {

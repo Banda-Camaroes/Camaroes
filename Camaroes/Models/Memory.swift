@@ -28,4 +28,15 @@ struct Memory: MemoryProtocol {
         self.latitude = coordinates.latitude
         self.longitude = coordinates.longitude
     }
+    
+    init(from cachedMemory: CachedMemory) {
+        self.id = cachedMemory.id
+        self.userId = cachedMemory.userId
+        self.username = cachedMemory.username
+        self.title = cachedMemory.title
+        self.description = cachedMemory.memoryDescription
+        self.createdAt = cachedMemory.createdAt
+        self.latitude = cachedMemory.latitude
+        self.longitude = cachedMemory.longitude
+    }
 }
