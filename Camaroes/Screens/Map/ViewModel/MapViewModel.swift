@@ -117,7 +117,7 @@ class MapViewModel: ObservableObject {
         }
     }
     
-    // Buscar memórias com base em raio (metros)
+    // Faz o carregamento inicial de memórias no mapa. Isso inclui cache local e resposta do banco de dados geral
     func loadMemories(_ radius: Double = 400) async {
         do {
             guard let location = locationService.location else {
@@ -130,13 +130,9 @@ class MapViewModel: ObservableObject {
                 radius: radius
             )
             
-            let cachedMemories = cache?.loadAll() ?? []
-            
-            if cache != nil {
-                NSLog("Cache carregou \(cachedMemories.count) memórias")
-            }
-            
+            let cachedMemories = loadMemoriesFromCache()
             memories.append(contentsOf: cachedMemories)
+            writeMemoriesToCache(memories)
             
             filterMemoriesByDistance(memories: memories, center: location)
         } catch {
@@ -206,6 +202,7 @@ class MapViewModel: ObservableObject {
         return user
     }
     
+    // Buscar memórias do banco de dados com base em raio (metros)
     private func getMemoriesByGeospatialRange(_ radius: Double = 500) async throws -> [Memory] {
         guard let location = locationService.location else {
             throw LocationException.noLocationLoaded
@@ -270,17 +267,19 @@ class MapViewModel: ObservableObject {
                         throw LocationException.noLocationLoaded
                     }
                     
-                    var localMemories = availableMemories + unavailableMemories
+                    var localMemories = availableMemories + unavailableMemories // já está com o cache incluso
                     let memories = try await self.getMemoriesByGeospatialRange()
                     let newMemories = memories.filter { !localMemories.contains($0) }
                     
                     if newMemories.count > 0 {
                         localMemories.append(contentsOf: newMemories)
+                        writeMemoriesToCache(localMemories) // Adiciona novas memórias na cache
+                        
                         filterMemoriesByDistance(memories: localMemories, center: location)
-                        NSLog("Memórias novas encontradas e adicionadas no mapa")
+                        NSLog("Found \(newMemories.count) new memories and added to map")
                     }
                     
-                    NSLog("Busca por novas memórias concluída")
+                    NSLog("Finished search for new memories")
                     try await Task.sleep(nanoseconds: refreshTimer)
                 } catch {
                     toastError = error
@@ -288,5 +287,15 @@ class MapViewModel: ObservableObject {
                 }
             }
         }
+    }
+    
+    private func loadMemoriesFromCache() -> [Memory] {
+        let cachedMemories = cache?.loadAll() ?? []
+        return cachedMemories
+    }
+    
+    private func writeMemoriesToCache(_ memories: [Memory]) {
+        if memories.isEmpty { return }
+        cache?.add(memories: Array(memories))
     }
 }
