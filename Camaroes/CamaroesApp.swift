@@ -24,7 +24,7 @@ struct CamaroesApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     
     @StateObject private var userManager = UserManager.shared
-    
+    @StateObject private var permissionManager = PermissionManager()
     
     var body: some Scene {
         WindowGroup {
@@ -32,6 +32,7 @@ struct CamaroesApp: App {
                 ContentView()
                     .preferredColorScheme(.light)
                     .environmentObject(userManager)
+                    .environmentObject(permissionManager)
             }
         }
 //        .modelContainer(for: [CachedMemory.self])

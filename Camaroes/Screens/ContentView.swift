@@ -10,16 +10,19 @@ import SwiftUI
 struct ContentView: View {
     
     @EnvironmentObject private var userManager: UserManager
+    @EnvironmentObject private var permissionManager: PermissionManager
     
     var body: some View {
-        Group {
-            // MARK: A transição tá muito repentina. Ia ser interessante colocar uma animação
-            // MARK: Também seria legal por um aviso se o login/cadastro deu certo ou errado
-            // MARK: Após o cadastro, precisa redirecionar o usuário para login
-            if userManager.userSession != nil {
-                MapView()
-            } else {
+        VStack {
+            if userManager.userSession == nil {
                 StartView()
+                    .transition(.opacity)
+            } else if !permissionManager.isAuthorized {
+                PermissionView()
+                    .transition(.opacity)
+            } else {
+                MapView()
+                    .transition(.opacity)
             }
         }
     }
