@@ -10,7 +10,7 @@ import CoreLocation
 import MapKit
 
 struct MapView: View {
-    @Environment(\.modelContext) private var modelContext
+//    @Environment(\.modelContext) private var modelContext
     @StateObject private var viewModel = MapViewModel()
     
     var body: some View {
@@ -22,6 +22,7 @@ struct MapView: View {
                 let coordinate = CLLocationCoordinate2D(latitude: memory.latitude, longitude: memory.longitude)
                 Annotation("", coordinate: coordinate) {
                     MemoryMarker(isAvailable: true) { viewModel.onTapAvailableMemory(memory) }
+                        .transition(.blurReplace)
                 }
             }
             
@@ -29,27 +30,33 @@ struct MapView: View {
                 let coordinate = CLLocationCoordinate2D(latitude: memory.latitude, longitude: memory.longitude)
                 Annotation("", coordinate: coordinate) {
                     MemoryMarker(isAvailable: false) { viewModel.onTapUnavailableMemory() }
+                        .transition(.blurReplace)
                 }
             }
             
         }
         .mapControls {
+            MapCompass()
             MapUserLocationButton()
         }
         .safeAreaInset(edge: .bottom, alignment: .trailing) {
             ActionButton(onButtonTap: viewModel.onTapActionButton)
                 .offset(x: -24)
         }
-        .onAppear {
-            viewModel.setupCache(context: modelContext)
-        }
+//        .onAppear {
+//            viewModel.setupCache(context: modelContext)
+//        }
         // Overlay de memórias
         .overlay(alignment: .center) {
             if viewModel.isOverlayVisible {
                 Color.black.opacity(0.2).ignoresSafeArea()
                 
-                if let memory = viewModel.clickedMemory {
-                    NearMemoryOverlay(memory: memory, onButtonTap: viewModel.dismissOverlay)
+                if let index = viewModel.clickedMemoryIndex {
+                    NearMemoryOverlay(
+                        memory: $viewModel.availableMemories[index],
+                        onButtonTap: viewModel.dismissOverlay,
+                        onSave: { mem in await viewModel.handleMemoryArchive(mem) }
+                    )
                         .transition(.asymmetric(insertion: .scale, removal: .opacity))
                 } else if viewModel.isAddingMemory {
                     CreateMemoryOverlay(

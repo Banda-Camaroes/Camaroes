@@ -21,6 +21,8 @@ protocol FirestoreProtocol {
 
     func insertDocument(_ document: Model, to collection: String, ) async throws -> DocumentReference
     
+    func updateArrayField(_ value: String, field: String, to collection: String, for userId: String) async throws
+    
     func updateStringDocumentByUUID(_ id: String, onField field: String, to newValue: String, in collection: String) async throws
     
     func updateIntDocumentByUUID(_ id: String, onField field: String, to newValue: Int, in collection: String) async throws
@@ -29,6 +31,7 @@ protocol FirestoreProtocol {
     
     func deleteUserAssociatedData(forUID uid: String) async throws
     
+    func deleteFromArrayField(_ value: String, field: String, to collection: String, for userId: String) async throws
 }
 
 
