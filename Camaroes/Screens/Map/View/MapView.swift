@@ -10,7 +10,7 @@ import CoreLocation
 import MapKit
 
 struct MapView: View {
-    @Environment(\.modelContext) private var modelContext
+//    @Environment(\.modelContext) private var modelContext
     @StateObject private var viewModel = MapViewModel()
     
     var body: some View {
@@ -22,6 +22,7 @@ struct MapView: View {
                 let coordinate = CLLocationCoordinate2D(latitude: memory.latitude, longitude: memory.longitude)
                 Annotation("", coordinate: coordinate) {
                     MemoryMarker(isAvailable: true) { viewModel.onTapAvailableMemory(memory) }
+                        .transition(.blurReplace)
                 }
             }
             
@@ -29,20 +30,22 @@ struct MapView: View {
                 let coordinate = CLLocationCoordinate2D(latitude: memory.latitude, longitude: memory.longitude)
                 Annotation("", coordinate: coordinate) {
                     MemoryMarker(isAvailable: false) { viewModel.onTapUnavailableMemory() }
+                        .transition(.blurReplace)
                 }
             }
             
         }
         .mapControls {
+            MapCompass()
             MapUserLocationButton()
         }
         .safeAreaInset(edge: .bottom, alignment: .trailing) {
             ActionButton(onButtonTap: viewModel.onTapActionButton)
                 .offset(x: -24)
         }
-        .onAppear {
-            viewModel.setupCache(context: modelContext)
-        }
+//        .onAppear {
+//            viewModel.setupCache(context: modelContext)
+//        }
         // Overlay de memórias
         .overlay(alignment: .center) {
             if viewModel.isOverlayVisible {

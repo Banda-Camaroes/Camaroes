@@ -11,13 +11,28 @@ import CoreLocation
 struct NearMemoryOverlay: View {
     var memory: Memory
     var onButtonTap: () -> Void
+    var onSave: () -> Void = {}
+    
+    @State private var hasSaved = false
     
     var body: some View {
         VStack(spacing: 16) {
             
-            Text(memory.title)
-                .font(.headline.bold())
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .center) {
+                Text(memory.title)
+                    .font(.headline.bold())
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                
+                Button {
+                    onSave()
+                    withAnimation { hasSaved.toggle() }
+                } label: {
+                    Image(systemName: hasSaved ? "bookmark.fill" : "bookmark")
+                        .font(.system(size: 20))
+                        .fontWeight(.semibold)
+                        .foregroundStyle(.appOrange)
+                }
+            }
             
             Text(memory.description)
                 .font(.callout)

@@ -130,9 +130,9 @@ class MapViewModel: ObservableObject {
                 radius: radius
             )
             
-            let cachedMemories = loadMemoriesFromCache()
-            memories.append(contentsOf: cachedMemories)
-            writeMemoriesToCache(memories)
+//            let cachedMemories = loadMemoriesFromCache()
+//            memories.append(contentsOf: cachedMemories)
+//            writeMemoriesToCache(memories)
             
             filterMemoriesByDistance(memories: memories, center: location)
         } catch {
@@ -273,7 +273,7 @@ class MapViewModel: ObservableObject {
                     
                     if newMemories.count > 0 {
                         localMemories.append(contentsOf: newMemories)
-                        writeMemoriesToCache(localMemories) // Adiciona novas memórias na cache
+//                        writeMemoriesToCache(localMemories) // Adiciona novas memórias na cache
                         
                         filterMemoriesByDistance(memories: localMemories, center: location)
                         NSLog("Found \(newMemories.count) new memories and added to map")

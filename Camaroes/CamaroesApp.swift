@@ -7,7 +7,7 @@
 
 import SwiftUI
 import FirebaseCore
-import SwiftData
+//import SwiftData
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
@@ -34,7 +34,7 @@ struct CamaroesApp: App {
                     .environmentObject(userManager)
             }
         }
-        .modelContainer(for: [CachedMemory.self])
+//        .modelContainer(for: [CachedMemory.self])
     }
 }
 
