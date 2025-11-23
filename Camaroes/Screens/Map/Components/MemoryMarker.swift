@@ -21,7 +21,7 @@ struct MemoryMarker: View {
     
     var body: some View {
         Button {
-            withAnimation { hasRead = true }
+            hasRead = true
             onTap()
         } label: {
             pin

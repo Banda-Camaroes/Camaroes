@@ -25,6 +25,7 @@ class MapViewModel: ObservableObject {
     @Published var camera: MapCameraPosition = .userLocation(followsHeading: true, fallback: .automatic)
     @Published var availableMemories: [Memory] = []
     @Published var unavailableMemories: [Memory] = []
+    private var archivedMemoriesIds: [String] = []
     
     // Variáveis de refresh para chamadas de API
     private var autoRefreshTask: Task<Void, Never>? = nil
@@ -76,8 +77,32 @@ class MapViewModel: ObservableObject {
         autoRefreshTask?.cancel()
     }
     
-    func setupCache(context: ModelContext) {
-        cache = MemoryCache(context: context)
+    // MARK: - MEMORIES
+    // Faz o carregamento inicial de memórias no mapa. Isso inclui cache local e resposta do banco de dados geral
+    func loadMemories(_ radius: Double = 400) async {
+        do {
+            guard let location = locationService.location else {
+                throw LocationException.noLocationLoaded
+            }
+            
+            var memories = try await memoryService.getDocumentsByGeospatialRange(
+                from: "Memories",
+                center: location.coordinate,
+                radius: radius
+            )
+            
+//            let cachedMemories = loadMemoriesFromCache()
+//            memories.append(contentsOf: cachedMemories)
+//            writeMemoriesToCache(memories)
+            archivedMemoriesIds = try await getUserArchivedMemoriesIds()
+            
+            if !memories.isEmpty { HapticPlayer.shared.play() }
+            
+            filterMemoriesByDistance(memories: memories, center: location)
+        } catch {
+            toastError = error
+            showToast()
+        }
     }
     
     // Adicionar uma memória
@@ -117,30 +142,6 @@ class MapViewModel: ObservableObject {
         }
     }
     
-    // Faz o carregamento inicial de memórias no mapa. Isso inclui cache local e resposta do banco de dados geral
-    func loadMemories(_ radius: Double = 400) async {
-        do {
-            guard let location = locationService.location else {
-                throw LocationException.noLocationLoaded
-            }
-            
-            var memories = try await memoryService.getDocumentsByGeospatialRange(
-                from: "Memories",
-                center: location.coordinate,
-                radius: radius
-            )
-            
-//            let cachedMemories = loadMemoriesFromCache()
-//            memories.append(contentsOf: cachedMemories)
-//            writeMemoriesToCache(memories)
-            
-            filterMemoriesByDistance(memories: memories, center: location)
-        } catch {
-            toastError = error
-            showToast()
-        }
-    }
-    
     func handleMemoryArchive(_ memory: Memory) async -> Bool {
         do {
             let userId = try await authService.getUserUID()
@@ -160,6 +161,110 @@ class MapViewModel: ObservableObject {
         }
     }
     
+    private func getUserArchivedMemoriesIds() async throws -> [String] {
+        let userId = try await authService.getUserUID()
+        let user = try await getUserById(userId)
+        return user.archivedMemories
+    }
+    
+    // Buscar memórias do banco de dados com base em raio (metros)
+    private func getMemoriesByGeospatialRange(_ radius: Double = 500) async throws -> [Memory] {
+        guard let location = locationService.location else {
+            throw LocationException.noLocationLoaded
+        }
+        
+        let memories = try await memoryService.getDocumentsByGeospatialRange(
+            from: "Memories",
+            center: location.coordinate,
+            radius: radius
+        )
+        
+        return memories
+    }
+    
+    // Filtrar com distâncias reais entre pontos CLLocation 2D e delimitar memórias inacessíveis
+    private func filterMemoriesByDistance(memories: [Memory], center: CLLocation) {
+        var allMemories = memories
+        var available: [Memory] = []
+        var unavailable: [Memory] = []
+        
+        // Checa se alguma memória já está arquivado pelo usuário e
+        allMemories = allMemories.map { m in
+            var memory = m // Cópia pois "m" é naturalmente let e imutável
+            let contains = archivedMemoriesIds.contains(memory.id)
+            memory.isArchived = contains
+            memory.isRead = contains
+            return memory
+        }
+        
+        for memory in allMemories {
+            let point = CLLocation(latitude: memory.latitude, longitude: memory.longitude)
+            let distance = center.distance(from: point)
+            distance >= VISIBLE_RADIUS ? unavailable.append(memory) : available.append(memory)
+        }
+        
+        withAnimation {
+            availableMemories = available
+            unavailableMemories = unavailable
+        }
+    }
+    
+    // MARK: - MAP UPDATES
+    // Pega o valor da localização em um ponto específico (não é uma referência)
+    // Isso é usado para saber o quanto o usuário andou e atualizar o acesso as memórias
+    // Para otimizar, pensei em atualizar o acesso a cada 20 ou 30 metros percorridos
+    private func updateMemoryAccessBasedOnMovement() {
+        do {
+            guard let location = locationService.location else {
+                throw LocationException.noLocationLoaded
+            }
+            
+            let memories = availableMemories + unavailableMemories
+            filterMemoriesByDistance(memories: memories, center: location)
+        } catch {
+            toastError = error
+            showToast()
+        }
+    }
+    
+    // Busca memórias próximas no Firebase a cada X minutos
+    private func startAutoRefresh() {
+        autoRefreshTask = Task { [weak self] in
+            guard let self else { return }
+            
+            while !Task.isCancelled {
+                do {
+                    guard let location = locationService.location else {
+                        throw LocationException.noLocationLoaded
+                    }
+                    
+                    var localMemories = availableMemories + unavailableMemories // já incluí o cache se ele estiver habilitado
+                    let memories = try await self.getMemoriesByGeospatialRange()
+                    let newMemories = memories.filter { m in
+                        !localMemories.contains(where: { $0.id == m.id })
+                    }
+                    
+                    if newMemories.count > 0 {
+                        localMemories.append(contentsOf: newMemories)
+//                        writeMemoriesToCache(localMemories) // Adiciona novas memórias na cache
+                        
+                        HapticPlayer.shared.play()
+                        
+                        filterMemoriesByDistance(memories: localMemories, center: location)
+                        NSLog("Found \(newMemories.count) new memories and added to map")
+                    }
+                    
+                    NSLog("Finished search for new memories")
+                    try await Task.sleep(nanoseconds: refreshTimer)
+                } catch {
+                    toastError = error
+                    showToast()
+                }
+            }
+        }
+    }
+    
+    // MARK: - UI/UX
     func onTapAvailableMemory(_ memory: Memory) {
         clickedMemoryIndex = availableMemories.firstIndex(of: memory)
         withAnimation {
@@ -210,108 +315,14 @@ class MapViewModel: ObservableObject {
         }
     }
     
-    // Encontrar o usuário que está criando a memória
-    private func getUserById(_ id: String) async throws -> User {
-        // Talvez seja interessante colocar um limite no service para essa query. Ou criar uma função que retorna somente um.
-        let users = try await userService.getDocuments(from: "Users", where: "id", isEqualTo: id)
-        guard let user = users.first else {
-            throw AuthErrors.userNotFound
-        }
-        
-        return user
-    }
-    
-    private func getUserArchivedMemories() async throws -> [String] {
-        let userId = try await authService.getUserUID()
-        let user = try await getUserById(userId)
-        return user.archivedMemories
-    }
-    
-    // Buscar memórias do banco de dados com base em raio (metros)
-    private func getMemoriesByGeospatialRange(_ radius: Double = 500) async throws -> [Memory] {
-        guard let location = locationService.location else {
-            throw LocationException.noLocationLoaded
-        }
-        
-        let memories = try await memoryService.getDocumentsByGeospatialRange(
-            from: "Memories",
-            center: location.coordinate,
-            radius: radius
-        )
-        
-        return memories
-    }
-    
-    // Filtrar com distâncias reais entre pontos CLLocation 2D e delimitar memórias inacessíveis
-    private func filterMemoriesByDistance(memories: [Memory], center: CLLocation) {
-        var available: [Memory] = []
-        var unavailable: [Memory] = []
-        
-        for memory in memories {
-            let point = CLLocation(latitude: memory.latitude, longitude: memory.longitude)
-            let distance = center.distance(from: point)
-            distance >= VISIBLE_RADIUS ? unavailable.append(memory) : available.append(memory)
-        }
-        
-        withAnimation {
-            availableMemories = available
-            unavailableMemories = unavailable
-        }
-    }
-    
     private func resetInputFields() {
         titleText = ""
         descriptionText = ""
     }
     
-    // Pega o valor da localização em um ponto específico (não é uma referência)
-    // Isso é usado para saber o quanto o usuário andou e atualizar o acesso as memórias
-    // Para otimizar, pensei em atualizar o acesso a cada 20 ou 30 metros percorridos
-    private func updateMemoryAccessBasedOnMovement() {
-        do {
-            guard let location = locationService.location else {
-                throw LocationException.noLocationLoaded
-            }
-            
-            let memories = availableMemories + unavailableMemories
-            filterMemoriesByDistance(memories: memories, center: location)
-        } catch {
-            toastError = error
-            showToast()
-        }
-    }
-    
-    // Busca memórias próximas no Firebase a cada X minutos
-    private func startAutoRefresh() {
-        autoRefreshTask = Task { [weak self] in
-            guard let self else { return }
-            
-            while !Task.isCancelled {
-                do {
-                    guard let location = locationService.location else {
-                        throw LocationException.noLocationLoaded
-                    }
-                    
-                    var localMemories = availableMemories + unavailableMemories // já está com o cache incluso
-                    let memories = try await self.getMemoriesByGeospatialRange()
-                    let newMemories = memories.filter { !localMemories.contains($0) }
-                    
-                    if newMemories.count > 0 {
-                        localMemories.append(contentsOf: newMemories)
-//                        writeMemoriesToCache(localMemories) // Adiciona novas memórias na cache
-                        
-                        filterMemoriesByDistance(memories: localMemories, center: location)
-                        NSLog("Found \(newMemories.count) new memories and added to map")
-                    }
-                    
-                    NSLog("Finished search for new memories")
-                    try await Task.sleep(nanoseconds: refreshTimer)
-                } catch {
-                    toastError = error
-                    showToast()
-                }
-            }
-        }
+    // MARK: - CACHE
+    func setupCache(context: ModelContext) {
+        cache = MemoryCache(context: context)
     }
     
     private func loadMemoriesFromCache() -> [Memory] {
@@ -322,5 +333,17 @@ class MapViewModel: ObservableObject {
     private func writeMemoriesToCache(_ memories: [Memory]) {
         if memories.isEmpty { return }
         cache?.add(memories: Array(memories))
+    }
+    
+    // MARK: - HELPER FUNCTIONS
+    // Encontrar o usuário que está criando a memória
+    private func getUserById(_ id: String) async throws -> User {
+        // Talvez seja interessante colocar um limite no service para essa query. Ou criar uma função que retorna somente um.
+        let users = try await userService.getDocuments(from: "Users", where: "id", isEqualTo: id)
+        guard let user = users.first else {
+            throw AuthErrors.userNotFound
+        }
+        
+        return user
     }
 }

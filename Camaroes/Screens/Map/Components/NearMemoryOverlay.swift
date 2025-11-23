@@ -20,7 +20,7 @@ struct NearMemoryOverlay: View {
     var body: some View {
         VStack(spacing: 16) {
             
-            HStack(alignment: .center) {
+            HStack(alignment: .top) {
                 Text(memory.title)
                     .font(.headline.bold())
                     .frame(maxWidth: .infinity, alignment: .leading)
