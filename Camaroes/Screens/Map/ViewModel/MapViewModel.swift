@@ -31,7 +31,7 @@ class MapViewModel: ObservableObject {
     private var refreshTimer: UInt64 = 60 * 1_000_000_000 // 1 min
     
     // Variáveis de overlay
-    @Published var clickedMemory: Memory?
+    @Published var clickedMemoryIndex: Int?
     @Published var isOverlayVisible: Bool = false
     @Published var isAddingMemory: Bool = false
     @Published var isToastVisible: Bool = false
@@ -141,8 +141,27 @@ class MapViewModel: ObservableObject {
         }
     }
     
+    func handleMemoryArchive(_ memory: Memory) async -> Bool {
+        do {
+            let userId = try await authService.getUserUID()
+            if memory.isArchived {
+                try await userService.deleteFromArrayField(memory.id, field: "archivedMemories", to: "Users", for: userId)
+                NSLog("Removed memory (\(memory.id)) from user archivedMemories")
+            } else {
+                try await userService.updateArrayField(memory.id, field: "archivedMemories", to: "Users", for: userId)
+                NSLog("Saved memory (\(memory.id)) to user archivedMemories")
+            }
+            
+            return true
+        } catch {
+            toastError = error
+            showToast()
+            return false
+        }
+    }
+    
     func onTapAvailableMemory(_ memory: Memory) {
-        clickedMemory = memory
+        clickedMemoryIndex = availableMemories.firstIndex(of: memory)
         withAnimation {
             isOverlayVisible = true
         }
@@ -166,7 +185,7 @@ class MapViewModel: ObservableObject {
             isOverlayVisible = false
             isAddingMemory = false
         } completion: {
-            self.clickedMemory = nil
+            self.clickedMemoryIndex = nil
         }
     }
     
@@ -200,6 +219,12 @@ class MapViewModel: ObservableObject {
         }
         
         return user
+    }
+    
+    private func getUserArchivedMemories() async throws -> [String] {
+        let userId = try await authService.getUserUID()
+        let user = try await getUserById(userId)
+        return user.archivedMemories
     }
     
     // Buscar memórias do banco de dados com base em raio (metros)

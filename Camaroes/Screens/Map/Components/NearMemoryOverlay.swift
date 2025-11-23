@@ -9,11 +9,13 @@ import SwiftUI
 import CoreLocation
 
 struct NearMemoryOverlay: View {
-    var memory: Memory
+    @Binding var memory: Memory
     var onButtonTap: () -> Void
-    var onSave: () -> Void = {}
+    var onSave: (Memory) async -> Bool
     
-    @State private var hasSaved = false
+    private var isArchived: Bool {
+        return memory.isArchived
+    }
     
     var body: some View {
         VStack(spacing: 16) {
@@ -24,10 +26,13 @@ struct NearMemoryOverlay: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 
                 Button {
-                    onSave()
-                    withAnimation { hasSaved.toggle() }
+                    Task {
+                        if await onSave(memory) {
+                            withAnimation { memory.isArchived.toggle() }
+                        }
+                    }
                 } label: {
-                    Image(systemName: hasSaved ? "bookmark.fill" : "bookmark")
+                    Image(systemName: isArchived ? "bookmark.fill" : "bookmark")
                         .font(.system(size: 20))
                         .fontWeight(.semibold)
                         .foregroundStyle(.appOrange)
@@ -57,15 +62,15 @@ struct NearMemoryOverlay: View {
     
 }
 
-#Preview {
-    NearMemoryOverlay(
-        memory: Memory(
-            title: "asd",
-            description: "asd",
-            userId: "asd",
-            username: "asd",
-            coordinates: CLLocationCoordinate2D(latitude: 10, longitude: 10)
-        )) {
-            print("hey")
-        }
-}
+//#Preview {
+//    NearMemoryOverlay(
+//        memory: Memory(
+//            title: "asd",
+//            description: "asd",
+//            userId: "asd",
+//            username: "asd",
+//            coordinates: CLLocationCoordinate2D(latitude: 10, longitude: 10)
+//        )) {
+//            print("hey")
+//        }
+//}

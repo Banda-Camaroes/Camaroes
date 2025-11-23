@@ -51,8 +51,12 @@ struct MapView: View {
             if viewModel.isOverlayVisible {
                 Color.black.opacity(0.2).ignoresSafeArea()
                 
-                if let memory = viewModel.clickedMemory {
-                    NearMemoryOverlay(memory: memory, onButtonTap: viewModel.dismissOverlay)
+                if let index = viewModel.clickedMemoryIndex {
+                    NearMemoryOverlay(
+                        memory: $viewModel.availableMemories[index],
+                        onButtonTap: viewModel.dismissOverlay,
+                        onSave: { mem in await viewModel.handleMemoryArchive(mem) }
+                    )
                         .transition(.asymmetric(insertion: .scale, removal: .opacity))
                 } else if viewModel.isAddingMemory {
                     CreateMemoryOverlay(
