@@ -7,6 +7,7 @@
 
 import SwiftUI
 import FirebaseCore
+//import SwiftData
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
@@ -23,7 +24,7 @@ struct CamaroesApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     
     @StateObject private var userManager = UserManager.shared
-    
+    @StateObject private var permissionManager = PermissionManager()
     
     var body: some Scene {
         WindowGroup {
@@ -31,8 +32,10 @@ struct CamaroesApp: App {
                 ContentView()
                     .preferredColorScheme(.light)
                     .environmentObject(userManager)
+                    .environmentObject(permissionManager)
             }
         }
+//        .modelContainer(for: [CachedMemory.self])
     }
 }
 

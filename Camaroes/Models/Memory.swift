@@ -18,6 +18,15 @@ struct Memory: MemoryProtocol {
     var latitude: Double
     var longitude: Double
     
+    // Variáveis locais
+    var isArchived: Bool = false
+    var isRead: Bool = false
+    
+    // Enum para indicar quais variáveis podem sofre encoding para o Firebase
+    enum CodingKeys: String, CodingKey {
+        case id, userId, username, title, description, createdAt, latitude, longitude
+    }
+    
     init(title: String,  description: String, userId: String, username: String, coordinates: CLLocationCoordinate2D) {
         self.id = UUID().uuidString
         self.userId = userId
@@ -27,5 +36,16 @@ struct Memory: MemoryProtocol {
         self.createdAt = Date().toString()
         self.latitude = coordinates.latitude
         self.longitude = coordinates.longitude
+    }
+    
+    init(from cachedMemory: CachedMemory) {
+        self.id = cachedMemory.id
+        self.userId = cachedMemory.userId
+        self.username = cachedMemory.username
+        self.title = cachedMemory.title
+        self.description = cachedMemory.memoryDescription
+        self.createdAt = cachedMemory.createdAt
+        self.latitude = cachedMemory.latitude
+        self.longitude = cachedMemory.longitude
     }
 }

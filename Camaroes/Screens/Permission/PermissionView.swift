@@ -8,7 +8,17 @@
 import SwiftUI
 
 struct PermissionView: View {
-    private var locationService = LocationService()
+    
+    @EnvironmentObject var permissionManager: PermissionManager
+
+    private func onTap() {
+        if permissionManager.isDenied {
+            UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
+            return
+        }
+        
+        permissionManager.requestAuthorization()
+    }
     
     var body: some View {
         VStack(spacing: 48) {
@@ -17,25 +27,60 @@ struct PermissionView: View {
                 .font(.system(size: 160))
                 .foregroundStyle(.appPurple2)
             
-            VStack(spacing: 16) {
+            VStack(spacing: 24) {
                 Text("Permitir acesso à sua localização")
                     .font(.title.bold())
                     .multilineTextAlignment(.center)
                 
-                Text("Usamos sua localização para mostrar experiências e memórias próximas a você. Ela possibilita que o app te conecte com o que está ao seu redor.")
-                    .font(.callout)
-                    .fontWeight(.regular)
+                if permissionManager.isDenied {
+                    deniedPermissionInstructions
+                        .fontWeight(.regular)
+                } else {
+                    Text("Usamos sua localização para mostrar experiências e memórias próximas a você. Ela possibilita que o app te conecte com o que está ao seu redor.")
+                        .multilineTextAlignment(.center)
+                        .font(.callout)
+                        .fontWeight(.regular)
+                }
             }
             
             RoundedButton(
                 type: .filled,
-                label: "Permitir",
-                onButtonTap: locationService.requestAuthorization
+                label: permissionManager.isDenied ? "Ir para Configurações"  : "Permitir",
+                onButtonTap: onTap
             )
             
         }
         .padding(.horizontal, 24)
     }
+    
+    private var deniedPermissionInstructions: some View {
+        VStack(spacing: 8) {
+            Text("Opa! Vimos que você recusou totalmente o acesso a sua localização. Para habilitá-lo, siga os passos abaixo:")
+                .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            
+            VStack(spacing: 4) {
+                Text("1. Pressione o botão abaixo para acessar as configurações do aplicativo.")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text("""
+                2. Pressione na fileira "Localização". 
+                """)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text("""
+                3. Selecione a opção "Durante o Uso do App".
+                """)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text("4. Retorne para o MeioFio.")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(.subheadline)
+            .foregroundStyle(.gray)
+        }
+    }
+    
 }
 
 #Preview {

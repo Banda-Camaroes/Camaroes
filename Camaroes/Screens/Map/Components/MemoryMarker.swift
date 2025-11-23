@@ -9,34 +9,37 @@ import SwiftUI
 import CoreLocation
 
 struct MemoryMarker: View {
-    private let size: CGFloat = 52
-    
     var isAvailable: Bool
     var onTap: () -> Void
     
+    @State var hasRead: Bool = false
+    
+    private var pinIcon: String {
+        if !isAvailable { return "lock.fill" }
+        return hasRead ? "envelope.open.fill" : "envelope.fill"
+    }
+    
     var body: some View {
         Button {
+            hasRead = true
             onTap()
         } label: {
-            memoryBlur
+            pin
         }
         .buttonStyle(.plain)
     }
     
-    var memoryBlur: some View {
-        Circle()
-            .frame(width: size, height: size)
-            .foregroundStyle(
-                RadialGradient(
-                    colors: [
-                        isAvailable ? .appOrange.opacity(0.4) : .appPurple.opacity(0.4),
-                        .clear
-                    ],
-                    center: .center,
-                    startRadius: 0,
-                    endRadius: size
-                )
-            )
+    var pin: some View {
+        ZStack {
+            Image(isAvailable ? .orangePin : .purplePin)
+                .resizable()
+                .frame(width: 45, height: 65)
+            
+            Image(systemName: pinIcon)
+                .foregroundStyle(isAvailable ? .appOrange2 : .appPurple2)
+                .offset(y: -11)
+        }
+        
     }
 }
 

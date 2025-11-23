@@ -87,6 +87,22 @@ struct FirestoreService<T: Codable>: FirestoreProtocol {
         }
     }
     
+    func updateArrayField(_ value: String, field: String, to collection: String, for userId: String) async throws {
+        do {
+            let snapshot = try await db.collection(collection).whereField("id", isEqualTo: userId).limit(to: 1).getDocuments()
+            guard let document = snapshot.documents.first else {
+                throw FirestoreException.documentNotFound
+            }
+            
+            try await document.reference.updateData([
+                field: FieldValue.arrayUnion([value])
+            ])
+        } catch {
+            NSLog("Error adding value to array field '\(field)': \(error.localizedDescription)")
+            throw error
+        }
+    }
+    
     func updateStringDocumentByUUID(_ id: String, onField field: String, to newValue: String, in collection: String) async throws {
         do{
             let snapshot = try await db.collection(collection).whereField("id", isEqualTo: id).getDocuments()
@@ -158,6 +174,22 @@ struct FirestoreService<T: Codable>: FirestoreProtocol {
             }
         } catch {
             NSLog("Error deleting associated data of user \(uid): \(error.localizedDescription)")
+            throw error
+        }
+    }
+    
+    func deleteFromArrayField(_ value: String, field: String, to collection: String, for userId: String) async throws {
+        do {
+            let snapshot = try await db.collection(collection).whereField("id", isEqualTo: userId).limit(to: 1).getDocuments()
+            guard let document = snapshot.documents.first else {
+                throw FirestoreException.documentNotFound
+            }
+            
+            try await document.reference.updateData([
+                field: FieldValue.arrayRemove([value])
+            ])
+        } catch {
+            NSLog("Error adding value to array field '\(field)': \(error.localizedDescription)")
             throw error
         }
     }
