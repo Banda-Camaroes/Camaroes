@@ -14,6 +14,11 @@ enum InputType {
     case secure
 }
 
+enum InputColoring {
+    case dark
+    case light
+}
+
 struct Input: View {
     var type: InputType
     var label: String
@@ -22,8 +27,20 @@ struct Input: View {
     
     @FocusState var isFocused: Bool
     
+    var inputColoring : InputColoring = .light
+    
     init(type: InputType, label:String, placeholder: String, text: Binding<String>) {
         self.type = type
+        self.label = label
+        self.placeholder = placeholder
+        self._text = text
+        
+        UITextView.appearance().textContainerInset = .init(top: 16, left: 12, bottom: 16, right: 12)
+    }
+    
+    init(type: InputType, coloring: InputColoring,  label:String, placeholder: String, text: Binding<String>) {
+        self.type = type
+        self.inputColoring = coloring
         self.label = label
         self.placeholder = placeholder
         self._text = text
@@ -38,6 +55,7 @@ struct Input: View {
                 .font(.callout)
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .foregroundStyle(inputColoring == .dark ? Color.white : Color.black)
             
             switch type {
             case .inline: inlineField

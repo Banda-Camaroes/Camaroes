@@ -10,6 +10,8 @@ import SwiftUI
 enum ButtonType {
     case filled
     case outlined
+    case lightFilled
+    case darkOutlined
 }
 
 struct RoundedButton: View {
@@ -37,6 +39,24 @@ struct RoundedButton: View {
             }
             .buttonStyle(.glass)
             .tint(.appOrange)
+            
+        case .lightFilled:
+            Button {
+                onButtonTap()
+            } label: {
+                customLabel
+            }
+            .buttonStyle(.glassProminent)
+            .tint(.appOrange2)
+            
+        case .darkOutlined:
+            Button {
+                onButtonTap()
+            } label: {
+                customLabel
+            }
+            .buttonStyle(.glass)
+            .tint(.appDarkPurple)
         }
     }
     
@@ -64,6 +84,12 @@ struct RoundedButton: View {
         print("hey")
     }
     RoundedButton(type: .outlined, label: "Asd", systemName: "checkmark") {
+        print("hey")
+    }
+    RoundedButton(type: .lightFilled, label: "Asd", systemName: "checkmark") {
+        print("hey")
+    }
+    RoundedButton(type: .darkOutlined, label: "Asd", systemName: "checkmark") {
         print("hey")
     }
 }
