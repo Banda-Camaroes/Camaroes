@@ -226,7 +226,7 @@ struct TopSettingsSheet: View {
                 RoundedButton(
                     type: .outlined,
                     label: "Excluir conta",
-                    onButtonTap: onTapSignOut
+                    onButtonTap: onTapDelete
                 )
                 .foregroundStyle(.appDestructiveRed)
                 
