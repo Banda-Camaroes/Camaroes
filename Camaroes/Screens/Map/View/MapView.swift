@@ -54,6 +54,7 @@ struct MapView: View {
                         descriptionText: $viewModel.descriptionText,
                         onAdd: {
                             Task { await viewModel.createMemory()  }
+                            print()
                         },
                         onCancel: viewModel.dismissOverlay
                     )

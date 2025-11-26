@@ -17,6 +17,8 @@ protocol FirestoreProtocol {
     
     func getDocuments(from collection: String, where field: String, isEqualTo value: String) async throws -> [Model]
     
+    func getDocumentsList(from collection: String, where field: String, in values: [Any]) async throws -> [Model]
+    
     func getDocumentsByGeospatialRange(from collection: String, center: CLLocationCoordinate2D, radius: Double) async throws -> [Model]
 
     func insertDocument(_ document: Model, to collection: String, ) async throws -> DocumentReference

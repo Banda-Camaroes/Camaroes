@@ -47,6 +47,27 @@ struct FirestoreService<T: Codable>: FirestoreProtocol {
         }
     }
     
+    func getDocumentsList(from collection: String, where field: String, in values: [Any]) async throws -> [T] {
+            if values.isEmpty { return [] }
+            
+            do {
+                // Se tiver mais de 30, pegamos apenas os primeiros 30 para evitar crash (ou implementar chunking futuramente)
+                let safeValues = Array(values.prefix(30))
+                
+                let snapshot = try await db.collection(collection)
+                    .whereField(field, in: safeValues)
+                    .getDocuments()
+                
+                let documents = snapshot.documents.compactMap { doc -> T? in
+                    try? doc.data(as: T.self)
+                }
+                return documents
+            } catch {
+                NSLog("Error fetching documents 'IN' query from '\(collection)': \(error.localizedDescription)")
+                throw error
+            }
+        }
+    
     // radius deve ser passado com medida em metros
     func getDocumentsByGeospatialRange(from collection: String, center: CLLocationCoordinate2D, radius: Double) async throws -> [T] {
         do {
@@ -144,33 +165,40 @@ struct FirestoreService<T: Codable>: FirestoreProtocol {
     
     func deleteUserAssociatedData(forUID uid: String) async throws {
         do {
-            let collectionsToClean = ["insert collections here"]
+            // IMPORTANTE: Usar "id" para Users e "userId" para Memories
+            let collectionsConfig: [(name: String, field: String)] = [
+                ("Users", "id"),
+                ("Memories", "userId")
+            ]
             
             let batch = db.batch()
             var documentsFound = 0
             
-            for collectionName in collectionsToClean {
-                let query = try await db.collection(collectionName).whereField("userID", isEqualTo: uid).getDocuments()
+            for config in collectionsConfig {
+                NSLog("🔍 Searching in \(config.name) where \(config.field) == \(uid)")
+                let query = try await db.collection(config.name)
+                    .whereField(config.field, isEqualTo: uid)
+                    .getDocuments()
                 
                 if query.documents.isEmpty {
-                    NSLog("No documents found in collection '\(collectionName)' for user \(uid).")
+                    NSLog("⚠️ No documents found in collection '\(config.name)' for user \(uid)")
                     continue
                 }
                 
-                if !query.documents.isEmpty {
-                    documentsFound += query.documents.count
-                    query.documents.forEach { document in
-                        batch.deleteDocument(document.reference)
-                    }
-                }
+                documentsFound += query.documents.count
+                NSLog("📄 Found \(query.documents.count) documents in \(config.name)")
                 
+                query.documents.forEach { document in
+                    batch.deleteDocument(document.reference)
+                    NSLog("  - Marking document \(document.documentID) for deletion")
+                }
             }
             
             if documentsFound > 0 {
                 try await batch.commit()
-                NSLog("A total of \(documentsFound) documents deleted from collections for user\(uid).")
+                NSLog("✅ Successfully deleted \(documentsFound) documents for user \(uid)")
             } else {
-                NSLog("No documents found for user \(uid) in none of the collections given.")
+                NSLog("⚠️ No documents found for user \(uid) in any collection")
             }
         } catch {
             NSLog("Error deleting associated data of user \(uid): \(error.localizedDescription)")
