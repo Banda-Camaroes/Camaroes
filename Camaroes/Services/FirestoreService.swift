@@ -221,4 +221,11 @@ struct FirestoreService<T: Codable>: FirestoreProtocol {
             throw error
         }
     }
+    
+    func deleteMemory(memoryId: String, completion: @escaping (Error?) -> Void) {
+        
+        db.collection("Memories").document(memoryId).delete { error in
+            completion(error)
+        }
+    }
 }

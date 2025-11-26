@@ -34,6 +34,8 @@ protocol FirestoreProtocol {
     func deleteUserAssociatedData(forUID uid: String) async throws
     
     func deleteFromArrayField(_ value: String, field: String, to collection: String, for userId: String) async throws
+    
+    func deleteMemory(memoryId: String, completion: @escaping (Error?) -> Void)
 }
 
 

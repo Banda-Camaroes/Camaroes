@@ -4,6 +4,7 @@
 //
 //  Created by Joje on 14/11/25.
 //
+
 import Foundation
 import SwiftUI
 
@@ -193,4 +194,24 @@ class ProfileViewModel: ObservableObject {
             try await self?.authService.deleteUser()
         }
     }
+    
+    func deleteMemory(at offsets: IndexSet) {
+
+        let idsToDelete = offsets.map { userMemories[$0].id }
+        
+        DispatchQueue.main.async {
+            self.userMemories.remove(atOffsets: offsets)
+        }
+        
+        let service = FirestoreService<Memory>()
+        
+        idsToDelete.forEach { id in
+            service.deleteMemory(memoryId: id) { error in
+                if let error = error {
+                    print("Erro ao deletar memória \(id): \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+    
 }

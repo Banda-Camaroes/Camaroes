@@ -11,24 +11,18 @@ struct ProfileView: View {
     
     @StateObject private var profileVM = ProfileViewModel()
     
-    // Controle do Segmented (0 = Criadas, 1 = Salvos)
     @State private var selectedTab = 0
-    
-    // MARK: - Novo Estado para o Overlay
     @State private var selectedMemory: Memory?
     
-    // Estados de UI
     @State private var showingSettingsSheet = false
     @State private var showingDeleteAlert = false
     @State private var showingSignOutAlert = false
     
     var body: some View {
-        // ZStack Principal
         ZStack(alignment: .top) {
             
             NavigationStack {
                 VStack(spacing: 0) {
-                    // Picker
                     Picker("Memórias", selection: $selectedTab) {
                         Text("Criadas").tag(0)
                         Text("Salvos").tag(1)
@@ -36,7 +30,6 @@ struct ProfileView: View {
                     .pickerStyle(.segmented)
                     .padding(.vertical)
                     
-                    // Lista Principal
                     List {
                         if selectedTab == 0 {
                             createdMemoriesContent
@@ -47,7 +40,6 @@ struct ProfileView: View {
                     .listStyle(.plain)
                 }
                 .padding(.horizontal, 24)
-                
                 .navigationTitle(profileVM.getUserName())
                 .navigationBarTitleDisplayMode(.large)
                 .toolbar {
@@ -74,7 +66,8 @@ struct ProfileView: View {
                     profileVM.fetchUserData()
                 }
             }
-            // Alerts
+            .disabled(showingSettingsSheet)
+            
             .alert("Excluir Conta", isPresented: $showingDeleteAlert) {
                 Button("Cancelar", role: .cancel) { }
                 Button("Excluir", role: .destructive) { profileVM.deleteAccount() }
@@ -88,10 +81,8 @@ struct ProfileView: View {
                 Text("Você voltará à tela de início.")
             }
             
-            // MARK: - Overlay de Memória (Estilo Mapa)
             if let _ = selectedMemory {
                 ZStack {
-                    // Fundo escuro
                     Color.black.opacity(0.4)
                         .ignoresSafeArea()
                         .onTapGesture {
@@ -112,12 +103,18 @@ struct ProfileView: View {
                     )
                     .transition(.scale.combined(with: .opacity))
                 }
-                .zIndex(2) // Garante que fique acima da lista e settings
+                .zIndex(2)
             }
             
-            // MARK: - TopSettingsSheet
             if showingSettingsSheet {
-                // Fundo do Menu
+                Color.black.opacity(0.2)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        withAnimation { showingSettingsSheet = false }
+                    }
+                    .transition(.opacity)
+                    .zIndex(3)
+                
                 TopSettingsSheet(
                     onClose: { withAnimation { showingSettingsSheet = false } },
                     onTapSignOut: {
@@ -129,119 +126,88 @@ struct ProfileView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { showingDeleteAlert = true }
                     }
                 )
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .zIndex(3) // Fica acima do overlay de memória se ambos estiverem ativos
-                .ignoresSafeArea()
-                
-                // Botão Flutuante (para fechar settings)
-                Button {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                        showingSettingsSheet.toggle()
-                    }
-                } label: {
-                    Image(systemName: "gearshape.fill")
-                        .foregroundStyle(Color(uiColor: .appOrange))
-                        .padding(10)
-                }
-                .padding(.trailing, 24)
-                .padding(.top, 8)
+                .transition(.move(edge: .top))
                 .zIndex(4)
-                .safeAreaInset(edge: .top) { Spacer().frame(height: 0) }
             }
         }
     }
     
-    // MARK: - Subviews da Lista
+    @ViewBuilder
+    private var createdMemoriesContent: some View {
+        if profileVM.userMemories.isEmpty {
+            ContentUnavailableView("Nenhuma memória", systemImage: "photo.on.rectangle.angled", description: Text("Você ainda não criou memórias."))
+                .listRowSeparator(.hidden)
+        } else {
+            ForEach(profileVM.userMemories, id: \.id) { memory in
+                Button {
+                    var memoryToOpen = memory
+                    let savedIDs = profileVM.getArchivedMemories()
+                    memoryToOpen.isArchived = savedIDs.contains(memory.id)
+                    
+                    withAnimation(.spring()) {
+                        selectedMemory = memoryToOpen
+                    }
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(memory.title)
+                                .font(.headline)
+                                .lineLimit(1)
+                                .foregroundStyle(.primary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    }
+                    .padding(.vertical, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .onDelete(perform: profileVM.deleteMemory)
+        }
+    }
     
     @ViewBuilder
-        private var createdMemoriesContent: some View {
-            if profileVM.userMemories.isEmpty {
-                ContentUnavailableView("Nenhuma memória", systemImage: "photo.on.rectangle.angled", description: Text("Você ainda não criou memórias."))
-                    .listRowSeparator(.hidden)
-            } else {
-                ForEach(profileVM.userMemories, id: \.id) { memory in
-                    Button {
-                        // LÓGICA DE CORREÇÃO AQUI:
-                        // 1. Criamos uma cópia da memória clicada
-                        var memoryToOpen = memory
-                        
-                        // 2. Verificamos na fonte da verdade (ProfileVM) se o ID dela está salvo
-                        let savedIDs = profileVM.getArchivedMemories()
-                        memoryToOpen.isArchived = savedIDs.contains(memory.id)
-                        
-                        // 3. Abrimos o overlay com a memória já com o estado correto
-                        withAnimation(.spring()) {
-                            selectedMemory = memoryToOpen
-                        }
-                    } label: {
-                        // Adicionado HStack para alinhar o chevron à direita
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(memory.title)
-                                    .font(.headline)
-                                    .lineLimit(1)
-                                    .foregroundStyle(.primary)
-                            }
-                            
-                            Spacer()
-                            
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(Color(uiColor: .tertiaryLabel)) 
-                        }
-                        .padding(.vertical, 4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+    private var savedMemoriesContent: some View {
+        if profileVM.savedMemories.isEmpty {
+            ContentUnavailableView("Nenhum salvo", systemImage: "bookmark", description: Text("Você não tem memórias salvas."))
+                .listRowSeparator(.hidden)
+        } else {
+            ForEach(profileVM.savedMemories, id: \.id) { memory in
+                Button {
+                    var memoryToOpen = memory
+                    let savedIDs = profileVM.getArchivedMemories()
+                    memoryToOpen.isArchived = savedIDs.contains(memory.id)
+                    
+                    withAnimation(.spring()) {
+                        selectedMemory = memoryToOpen
                     }
-                    .buttonStyle(.plain)
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(memory.title)
+                                .font(.headline)
+                                .lineLimit(1)
+                                .foregroundStyle(.primary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    }
+                    .padding(.vertical, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
         }
-    
-    @ViewBuilder
-        private var savedMemoriesContent: some View {
-            if profileVM.savedMemories.isEmpty {
-                ContentUnavailableView("Nenhum salvo", systemImage: "bookmark", description: Text("Você não tem memórias salvas."))
-                    .listRowSeparator(.hidden)
-            } else {
-                ForEach(profileVM.savedMemories, id: \.id) { memory in
-                    Button {
-
-                        var memoryToOpen = memory
-
-                        let savedIDs = profileVM.getArchivedMemories()
-                        memoryToOpen.isArchived = savedIDs.contains(memory.id)
-                        
-                        withAnimation(.spring()) {
-                            selectedMemory = memoryToOpen
-                        }
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(memory.title)
-                                    .font(.headline)
-                                    .lineLimit(1)
-                                    .foregroundStyle(.primary)
-
-                            }
-                            
-                            Spacer()
-                            
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(Color(uiColor: .tertiaryLabel))
-                        }
-                        .padding(.vertical, 4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
+    }
 }
 
-// MARK: - TopSettingsSheet
 struct TopSettingsSheet: View {
     var onClose: () -> Void
     var onTapSignOut: () -> Void
@@ -250,11 +216,13 @@ struct TopSettingsSheet: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 16) {
+            VStack(spacing: 12) {
                 Button(action: onTapSignOut) {
                     HStack {
                         Image(systemName: "rectangle.portrait.and.arrow.right")
+                            .font(.system(size: 16, weight: .semibold))
                         Text("Desconectar")
+                            .fontWeight(.medium)
                         Spacer()
                     }
                     .padding()
@@ -266,7 +234,9 @@ struct TopSettingsSheet: View {
                 Button(action: onTapDelete) {
                     HStack {
                         Image(systemName: "trash")
+                            .font(.system(size: 16, weight: .semibold))
                         Text("Excluir Conta")
+                            .fontWeight(.medium)
                         Spacer()
                     }
                     .padding()
@@ -275,18 +245,17 @@ struct TopSettingsSheet: View {
                 }
                 .foregroundStyle(.red)
             }
-            .padding(.horizontal)
-            .padding(.top, 120)
-            .padding(.bottom, 8)
+            .padding(.horizontal, 20)
+            .padding(.top, 110)
             
             Capsule()
-                .fill(Color.secondary.opacity(0.5))
+                .fill(Color.secondary.opacity(0.3))
                 .frame(width: 40, height: 5)
-                .padding(.vertical, 12)
+                .padding(.vertical, 16)
         }
         .background(.ultraThinMaterial)
         .cornerRadius(30, corners: [.bottomLeft, .bottomRight])
-        .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 5)
+        .shadow(color: .black.opacity(0.1), radius: 15, x: 0, y: 5)
         .offset(y: dragOffset)
         .gesture(
             DragGesture()
@@ -296,7 +265,7 @@ struct TopSettingsSheet: View {
                     }
                 }
                 .onEnded { value in
-                    if value.translation.height < -50 {
+                    if value.translation.height < -40 {
                         onClose()
                     } else {
                         withAnimation(.spring()) { dragOffset = 0 }
@@ -307,18 +276,19 @@ struct TopSettingsSheet: View {
     }
 }
 
-// Helpers
 struct SavedMemoryDetailView: View {
     let memoryID: String
     var body: some View {
         Text(memoryID).navigationTitle("Detalhes")
     }
 }
+
 extension View {
     func cornerRadius(_ radius: CGFloat, corners: UIRectCorner) -> some View {
         clipShape(RoundedCorner(radius: radius, corners: corners))
     }
 }
+
 struct RoundedCorner: Shape {
     var radius: CGFloat = .infinity
     var corners: UIRectCorner = .allCorners
