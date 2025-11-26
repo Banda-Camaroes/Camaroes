@@ -68,17 +68,17 @@ struct ProfileView: View {
             }
             .disabled(showingSettingsSheet)
             
-            .alert("Excluir Conta", isPresented: $showingDeleteAlert) {
+            .alert("Excluir conta", isPresented: $showingDeleteAlert) {
                 Button("Cancelar", role: .cancel) { }
                 Button("Excluir", role: .destructive) { profileVM.deleteAccount() }
             } message: {
-                Text("Tem certeza? Essa ação é permanente e seus dados serão perdidos.")
+                Text("Tem certeza de que deseja excluir sua conta? Essa ação é permanente e todas as suas informações serão perdidas.")
             }
-            .alert("Desconectar", isPresented: $showingSignOutAlert) {
+            .alert("Desconectar conta", isPresented: $showingSignOutAlert) {
                 Button("Cancelar", role: .cancel) { }
                 Button("Desconectar", role: .destructive) { profileVM.signOut() }
             } message: {
-                Text("Você voltará à tela de início.")
+                Text("Desconectando sua conta, você voltará à tela de início.")
             }
             
             if let _ = selectedMemory {
@@ -216,44 +216,26 @@ struct TopSettingsSheet: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 12) {
-                Button(action: onTapSignOut) {
-                    HStack {
-                        Image(systemName: "rectangle.portrait.and.arrow.right")
-                            .font(.system(size: 16, weight: .semibold))
-                        Text("Desconectar")
-                            .fontWeight(.medium)
-                        Spacer()
-                    }
-                    .padding()
-                    .background(Color(uiColor: .secondarySystemGroupedBackground))
-                    .cornerRadius(12)
-                }
-                .foregroundStyle(.primary)
+            VStack(spacing: 8) {
+                RoundedButton(
+                    type: .filled,
+                    label: "Desconecte sua conta",
+                    onButtonTap: onTapSignOut
+                )
                 
-                Button(action: onTapDelete) {
-                    HStack {
-                        Image(systemName: "trash")
-                            .font(.system(size: 16, weight: .semibold))
-                        Text("Excluir Conta")
-                            .fontWeight(.medium)
-                        Spacer()
-                    }
-                    .padding()
-                    .background(Color(uiColor: .secondarySystemGroupedBackground))
-                    .cornerRadius(12)
-                }
-                .foregroundStyle(.red)
+                RoundedButton(
+                    type: .outlined,
+                    label: "Excluir conta",
+                    onButtonTap: onTapSignOut
+                )
+                .foregroundStyle(.appDestructiveRed)
+                
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 110)
-            
-            Capsule()
-                .fill(Color.secondary.opacity(0.3))
-                .frame(width: 40, height: 5)
-                .padding(.vertical, 16)
+            .padding(.horizontal, 24)
+            .padding(.top, 88)
+            .padding(.bottom, 48)
         }
-        .background(.ultraThinMaterial)
+        .background(.white)
         .cornerRadius(30, corners: [.bottomLeft, .bottomRight])
         .shadow(color: .black.opacity(0.1), radius: 15, x: 0, y: 5)
         .offset(y: dragOffset)

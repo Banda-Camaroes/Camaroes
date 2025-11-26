@@ -21,7 +21,6 @@ struct MainContainerView: View {
                     ProfileView()
                 }
             }
-            .ignoresSafeArea()
         }
         .safeAreaInset(edge: .bottom) {
             CustomTabBar(
