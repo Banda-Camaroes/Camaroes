@@ -17,17 +17,20 @@ struct LoginView: View {
         VStack(spacing: 48) {
             Text("Login")
                 .font(.title.bold())
+                .foregroundStyle(.white)
             
             VStack(spacing: 16) {
                 Input(
                     type: .inline,
+                    coloring: .dark,
                     label: "E-mail",
                     placeholder: "seunome@email.com",
                     text: $viewModel.email
                 )
                 
                 Input(
-                    type: .secure ,
+                    type: .secure,
+                    coloring: .dark,
                     label: "Senha",
                     placeholder: "Insira sua senha aqui",
                     text: $viewModel.password
@@ -35,7 +38,7 @@ struct LoginView: View {
             }
             
             RoundedButton(
-                type: .filled,
+                type: .lightFilled,
                 label: "Prosseguir",
                 onButtonTap: { Task {await viewModel.loginUser()} }
             )
@@ -49,7 +52,7 @@ struct LoginView: View {
         .animation(.easeInOut(duration: 0.28), value: keyboard.keyboardHeight) // anima suavemente
         
         // Overlay
-        .background(.appBackground)
+        .background(.appDarkPurple)
         .overlay(alignment: .top) {
             if viewModel.isOverlayVisible, let authError = viewModel.authError {
                 Toast(type: .failure, label: authError.readableDescription)

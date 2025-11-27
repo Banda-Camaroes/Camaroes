@@ -21,7 +21,7 @@ struct ContentView: View {
                 PermissionView()
                     .transition(.opacity)
             } else {
-                MapView()
+                MainContainerView()
                     .transition(.opacity)
             }
         }

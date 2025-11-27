@@ -10,11 +10,9 @@ import CoreLocation
 import MapKit
 
 struct MapView: View {
-//    @Environment(\.modelContext) private var modelContext
-    @StateObject private var viewModel = MapViewModel()
+    @ObservedObject var viewModel: MapViewModel
     
     var body: some View {
-        
         Map(position: $viewModel.camera) {
             UserAnnotation()
             
@@ -33,19 +31,11 @@ struct MapView: View {
                         .transition(.blurReplace)
                 }
             }
-            
         }
         .mapControls {
             MapCompass()
             MapUserLocationButton()
         }
-        .safeAreaInset(edge: .bottom, alignment: .trailing) {
-            ActionButton(onButtonTap: viewModel.onTapActionButton)
-                .offset(x: -24)
-        }
-//        .onAppear {
-//            viewModel.setupCache(context: modelContext)
-//        }
         // Overlay de memórias
         .overlay(alignment: .center) {
             if viewModel.isOverlayVisible {
@@ -57,13 +47,14 @@ struct MapView: View {
                         onButtonTap: viewModel.dismissOverlay,
                         onSave: { mem in await viewModel.handleMemoryArchive(mem) }
                     )
-                        .transition(.asymmetric(insertion: .scale, removal: .opacity))
+                    .transition(.asymmetric(insertion: .scale, removal: .opacity))
                 } else if viewModel.isAddingMemory {
                     CreateMemoryOverlay(
                         titleText: $viewModel.titleText,
                         descriptionText: $viewModel.descriptionText,
                         onAdd: {
                             Task { await viewModel.createMemory()  }
+                            print()
                         },
                         onCancel: viewModel.dismissOverlay
                     )
@@ -72,23 +63,19 @@ struct MapView: View {
                     DistantMemoryOverlay(onButtonTap: viewModel.dismissOverlay)
                         .transition(.asymmetric(insertion: .scale, removal: .opacity))
                 }
-                
             }
         }
-        // Overlay de Toast
+
         .overlay(alignment: .top) {
             if viewModel.isToastVisible, let error = viewModel.toastError {
                 Toast(type: .failure, label: error.readableDescription)
-                    .offset(y: -100) // Gambiarra para vir de fora da tela
+                    .offset(y: -100)
                     .padding(.horizontal, 24)
                     .padding(.vertical, 48)
                     .transition(.move(edge: .top))
             }
         }
     }
-    
 }
 
-#Preview {
-    MapView()
-}
+

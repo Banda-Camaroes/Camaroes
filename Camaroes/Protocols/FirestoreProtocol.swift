@@ -17,6 +17,8 @@ protocol FirestoreProtocol {
     
     func getDocuments(from collection: String, where field: String, isEqualTo value: String) async throws -> [Model]
     
+    func getDocumentsList(from collection: String, where field: String, in values: [Any]) async throws -> [Model]
+    
     func getDocumentsByGeospatialRange(from collection: String, center: CLLocationCoordinate2D, radius: Double) async throws -> [Model]
 
     func insertDocument(_ document: Model, to collection: String, ) async throws -> DocumentReference
@@ -32,6 +34,8 @@ protocol FirestoreProtocol {
     func deleteUserAssociatedData(forUID uid: String) async throws
     
     func deleteFromArrayField(_ value: String, field: String, to collection: String, for userId: String) async throws
+    
+    func deleteMemory(memoryId: String, completion: @escaping (Error?) -> Void)
 }
 
 

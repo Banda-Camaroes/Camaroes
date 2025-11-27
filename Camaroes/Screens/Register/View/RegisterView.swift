@@ -16,22 +16,26 @@ struct RegisterView: View {
         VStack(spacing: 48) {
             Text("Cadastro")
                 .font(.title.bold())
+                .foregroundStyle(.white)
             
             VStack(spacing: 16) {
                 Input(
                     type: .inline,
+                    coloring: .dark,
                     label: "Apelido",
                     placeholder: "Nome",
                     text: $viewModel.username
                 )
                 Input(
                     type: .inline,
+                    coloring: .dark,
                     label: "E-mail",
                     placeholder: "seunome@email.com",
                     text: $viewModel.email
                 )
                 Input(
                     type: .secure,
+                    coloring: .dark,
                     label: "Senha",
                     placeholder: "Insira sua senha aqui",
                     text: $viewModel.password
@@ -39,7 +43,7 @@ struct RegisterView: View {
             }
             
             RoundedButton(
-                type: .filled,
+                type: .lightFilled,
                 label: "Prosseguir",
                 onButtonTap: { Task { await viewModel.registerUser() } }
             )
@@ -53,7 +57,7 @@ struct RegisterView: View {
         .animation(.easeInOut(duration: 0.28), value: keyboard.keyboardHeight) // anima suavemente
         
         // Overlay
-        .background(.appBackground)
+        .background(.appDarkPurple)
         .overlay(alignment: .top) {
             if viewModel.isOverlayVisible, let authError = viewModel.authError {
                 Toast(type: .failure, label: authError.readableDescription)

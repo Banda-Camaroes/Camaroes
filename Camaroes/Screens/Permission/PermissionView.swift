@@ -25,10 +25,11 @@ struct PermissionView: View {
             
             Image(systemName: "map.fill")
                 .font(.system(size: 160))
-                .foregroundStyle(.appPurple2)
+                .foregroundStyle(.appOrange)
             
             VStack(spacing: 24) {
                 Text("Permitir acesso à sua localização")
+                    .foregroundStyle(.white)
                     .font(.title.bold())
                     .multilineTextAlignment(.center)
                 
@@ -37,6 +38,7 @@ struct PermissionView: View {
                         .fontWeight(.regular)
                 } else {
                     Text("Usamos sua localização para mostrar experiências e memórias próximas a você. Ela possibilita que o app te conecte com o que está ao seu redor.")
+                        .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
                         .font(.callout)
                         .fontWeight(.regular)
@@ -44,18 +46,22 @@ struct PermissionView: View {
             }
             
             RoundedButton(
-                type: .filled,
+                type: .lightFilled,
                 label: permissionManager.isDenied ? "Ir para Configurações"  : "Permitir",
                 onButtonTap: onTap
             )
             
         }
+        .frame(maxHeight: .infinity, alignment: .center)
         .padding(.horizontal, 24)
+        .background(.appDarkPurple)
+        .ignoresSafeArea()
     }
     
     private var deniedPermissionInstructions: some View {
         VStack(spacing: 8) {
             Text("Opa! Vimos que você recusou totalmente o acesso a sua localização. Para habilitá-lo, siga os passos abaixo:")
+                .foregroundStyle(.white)
                 .font(.callout)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
@@ -77,7 +83,7 @@ struct PermissionView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .font(.subheadline)
-            .foregroundStyle(.gray)
+            .foregroundStyle(Color.init(uiColor: .systemGray4))
         }
     }
     

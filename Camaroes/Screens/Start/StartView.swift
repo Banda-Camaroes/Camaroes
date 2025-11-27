@@ -13,40 +13,49 @@ struct StartView: View {
     
     var body: some View {
         NavigationStack(path: $path) {
-            VStack {
-                Spacer()
+            ZStack {
+                Image(.bricks)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 330, height: 645)
                 
-                Text("MeioFio")
-                    .font(.title)
-                    .fontWeight(.bold)
-                
-                Spacer()
-                
-                VStack(spacing: 16) {
-                    RoundedButton(
-                        type: .filled,
-                        label: "Criar conta",
-                        onButtonTap: { path.append(.register) }
-                    )
+                VStack {
+                    Spacer()
                     
-                    RoundedButton(
-                        type: .outlined,
-                        label: "Fazer login",
-                        onButtonTap: { path.append(.login) }
-                    )
+                    Image(.appLogo)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 250, height: 194)
+                    
+                    
+                    Spacer()
+                    
+                    VStack(spacing: 16) {
+                        RoundedButton(
+                            type: .lightFilled,
+                            label: "Criar conta",
+                            onButtonTap: { path.append(.register) }
+                        )
+                        
+                        RoundedButton(
+                            type: .darkOutlined,
+                            label: "Fazer login",
+                            onButtonTap: { path.append(.login) }
+                        )
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 32)
+                .navigationDestination(for: ScreenNavigation.self) { screen in
+                    switch screen {
+                    case .login: LoginView()
+                    case .register: RegisterView()
+                    }
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 32)
-            .navigationDestination(for: ScreenNavigation.self) { screen in
-                switch screen {
-                case .login: LoginView()
-                case .register: RegisterView()
-                }
-            }
-            .background(.appBackground)
+            .background(.appDarkPurple)
         }
-        .background(.appBackground).ignoresSafeArea()
+        .background(.appDarkPurple).ignoresSafeArea()
     }
 }
 
